@@ -5,9 +5,17 @@
 :root{color-scheme:dark;background:#080808;color:#f2efe8;font:17px/1.6 system-ui,sans-serif}body{margin:0 auto;padding:50px 20px 90px;max-width:860px}h1,h2{line-height:1.08;letter-spacing:-.05em}h1{font-size:clamp(44px,7vw,80px);margin:24px 0}h2{margin-top:44px;font-size:30px}a,summary{color:#ff916a;text-underline-offset:4px;cursor:pointer}p,li{color:#ccc8c0}table{width:100%;border-collapse:collapse;font-size:clamp(13px,2.6vw,16px)}td,th{padding:12px 5px;border-bottom:1px solid #373530;text-align:left}small{font:12px/1.6 monospace;letter-spacing:.08em}nav{display:flex;flex-wrap:wrap;gap:20px}li{margin-top:10px}strong{color:#fff}
 </style></head><body><main>
 <nav><a href="index.html">← Review archive</a><a href="/work">Work</a><a href="/getintouch">Contact</a></nav>
-<h1>Closing checks</h1><small>TAREK EMAD · 14 DEC 2026 · RENDER · ae31099</small>
+<h1>Closing checks</h1><small>TAREK EMAD · 14 DEC 2026 · RENDER · f4f30db</small>
 <p><strong>31 of 31 hosted tests passed.</strong> Nine gesture checks passed, including fast flicks and long wheel tails. One of six fresh visits still took over five seconds to enable ENTER.</p>
-<h2>Work input</h2>
+<h2>Home and screensaver</h2>
+<p>The home clock showed four consecutive Cairo seconds in a browser set to Los Angeles. At 1920 × 959 and 390 × 844, the clock, navigation and headline container moved 0 px on both hosts. Navigating to Work removed the clock.</p>
+<nav><a href="videos/home-cairo-desktop.mp4">Render desktop</a><a href="videos/home-cairo-mobile.mp4">Vercel mobile</a></nav>
+<p>The screensaver loaded 23 distinct code snippets. The first three used separate rows and stayed visible for 4.10, 4.42 and 4.74 seconds. The camera and particles kept moving. These timings use real inactivity. The clips omit most of the wait.</p>
+<table><thead><tr><th>Host</th><th>Idle began</th><th>Wake event to state change</th></tr></thead><tbody><tr><td>Render</td><td>45.007 s</td><td>13 ms</td></tr><tr><td>Vercel</td><td>45.004 s</td><td>18 ms</td></tr></tbody></table>
+<nav><a href="videos/home-before-code.mp4">Before</a><a href="videos/home-idle-code.mp4">Code and wake-up</a></nav>
+<h2>HOUSE OF HOR</h2><p>The silent walkthrough went from 92.458 to 72.458 seconds. All 1,739 retained frames matched the original decoded pixels. Playback reached the new end on both sites.</p>
+<nav><a href="videos/closing-hor-trim.mp4">Watch the playback check</a><a href="/work/house-of-hor">Open the case</a></nav>
+<h2>Work input</h2><small>WORK, ABOUT, COLD ENTRY AND CONTACT · RENDER · ae31099</small>
 <nav><a href="videos/closing-before.mp4">Watch before</a><a href="videos/closing-fast-gestures.mp4">Watch after</a><a href="work-before.json" download>Before data</a><a href="work-after.json" download>After data</a></nav>
 <p>Chromium replayed the same inputs at 1920 × 959 on the previous Vercel build and the updated Render site. Each test checked the nearest title by screen position, the category, and the visible image or type card. The wheel profiles simulate trackpad inertia. Physical trackpad testing is still open.</p>
 <table><thead><tr><th>Gesture</th><th>Before</th><th>After</th></tr></thead><tbody>
@@ -26,7 +34,7 @@
 <p>Home took 5.81 seconds in the baseline. Across the latest six visits, ENTER became available 1.04–1.55 seconds after the document was ready. Server response time still varies. An earlier About visit took 10.73 seconds, with 9.30 seconds to the first byte.</p>
 <h2>First hover and email</h2><p>The five project covers were decoded before hovering. A fresh Work visit showed the real VIREX cover at the first 40 ms check. SUBSC and UI/UX LAB retain their original text cards. Both email links and the copied address matched <strong>tarekemad73@gmail.com</strong>. Selecting WEBSITE and ASAP produced the subject “WEBSITE / ASAP”.</p>
 <nav><a href="videos/closing-first-hover.mp4">First hover</a><a href="videos/closing-contact.mp4">Email and copy</a></nav>
-<h2>Hosted browser tests</h2><p>31 passed · 0 failed · 0 skipped · 0 flaky · 3 min 53 s</p>
+<h2>Hosted browser tests</h2><p>Render · f4f30db. One privacy dialog test timed out when several browser recordings ran together. The full suite passed on its own with the same timeouts.</p><p>31 passed · 0 failed · 0 skipped · 0 flaky · 3 min 48 s</p>
 <details><summary>View the 31 passing checks</summary><ol><li>manual gate holds for input, supports keyboard entry, and replays on deep-link reload</li>
 <li>canvas, audio and coding cursor persist across routes</li>
 <li>idle replaces every page with travelling words and suspends while hidden</li>
