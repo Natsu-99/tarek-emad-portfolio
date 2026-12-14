@@ -1,0 +1,16 @@
+node_modules/
+.next/
+.vercel/
+*.tsbuildinfo
+.env*
+!.env.example
+test-results/
+playwright-report/
+.vercel
+reports/
+content/
+public/round*-review/
+*.webm
+*.mp4
+*.mov
+.DS_Store

@@ -1,0 +1,35 @@
+CHILLIN HARD — MUSIC CREDIT AND LICENCE
+
+"Chillin Hard" Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0 License
+https://creativecommons.org/licenses/by/4.0/
+
+Source / official track page:
+https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1600028
+
+Official source audio:
+https://incompetech.com/music/royalty-free/mp3-royaltyfree/Chillin%20Hard.mp3
+
+ISRC: USUAN1600028
+Artist: Kevin MacLeod
+Title: Chillin Hard
+Source tempo: 80 BPM
+Source duration: 234.057 seconds (official catalogue: 3:54)
+Downloaded from the artist's own website on 13 December 2026.
+
+THIS SITE'S ADAPTATION
+Edited by the TAREK EMAD portfolio implementation team for this website.
+A 48-second / 16-bar region, original time 00:18–01:06, is used.
+The last three seconds and first three seconds are mixed with a one-bar,
+equal-power crossfade, then joined to the unchanged middle region.
+The resulting loop is 45 seconds / 15 bars at 80 BPM, stereo, 192 kbps MP3.
+The sequence begins with the crossfade, then the middle region: the end
+continues naturally into the next repetition, avoiding a fade-to-silence gap.
+The page plays this edited loop at 22% volume after the user's ENTER action.
+No endorsement by the artist is implied.
+
+LICENCE SUMMARY
+CC BY 4.0 permits sharing and adapting, including commercial use.
+Attribution, a link to the licence, and disclosure of changes are required.
+No additional restrictions are imposed by this site.
+This summary does not replace the legal licence linked above.

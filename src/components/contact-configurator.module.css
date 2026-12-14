@@ -1,0 +1,91 @@
+.contact { position: relative; height: 100svh; width: 100%; padding: 130px 7% 100px; overflow-x: hidden; overflow-y: auto; overscroll-behavior-y: contain; scroll-padding-top: 100px; background: rgba(5, 5, 5, .28); }
+.eyebrow { display: flex; justify-content: space-between; margin: 0 0 20px; font: 11px/1.6 var(--mono); letter-spacing: .08em; color: #aaa59b; }
+.roleLine { margin: 0 0 48px; color: #d6d0c5; font: 10px/1.7 var(--mono); letter-spacing: .045em; }
+.heading { margin: 0; font-size: clamp(70px, 6.8vw, 130px); font-weight: 600; line-height: .98; letter-spacing: -.055em; transform: perspective(1100px) rotateY(-5deg) rotateZ(-2deg); transform-origin: 20% center; text-shadow: 0 0 3px #f4f1eaaa, 0 0 24px #f4f1ea4d, 0 0 65px #f4f1ea33, 1px 0 #91b7d44d, -1px 0 #ff4d1c44; }
+.heading > span { display: block; width: max-content; }
+.heading > span:last-child { margin-left: 1.12em; }
+.lower { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 9%; margin-top: clamp(50px, 7vh, 85px); align-items: end; }
+.group { border: 0; padding: 0; margin: 0 0 34px; min-width: 0; }
+.group legend { padding: 0; margin-bottom: 15px; font: 11px/1.6 var(--mono); letter-spacing: .07em; color: #a7a39b; }
+.chips { display: flex; flex-wrap: wrap; gap: 9px; }
+.chip { position: relative; display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 9px 13px 9px 10px; border: 1px solid #f4f1ea42; color: #d1cdc4; font: 11px/1.5 var(--mono); letter-spacing: .025em; cursor: pointer; transition: color .35s var(--ease), border-color .35s var(--ease); }
+.chip input { position: absolute; inset: 0; z-index: 1; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.chipMark { color: #8d877e; font-size: 15px; transition: color .35s, transform .45s var(--ease); }
+.chip:hover, .chip[data-selected="true"] { border-color: #ff774e; color: #ff926f; }
+.chip:hover .chipMark, .chip[data-selected="true"] .chipMark { color: #ff774e; transform: rotate(45deg); }
+.chip:has(input:focus-visible) { outline: 1px solid #f4f1ea; outline-offset: 5px; }
+.brief { font: 10px/1.6 var(--mono); letter-spacing: .04em; color: #b7b0a5; margin-top: 2px; }
+.brief > span { font-size: 9px; color: #a49f94; }
+.brief p { margin: 7px 0 0; text-transform: uppercase; min-height: 18px; }
+.emailArea { align-self: end; padding-bottom: 3px; min-width: 0; }
+.primaryContact { display: block; width: fit-content; max-width: 100%; font-size: clamp(26px, 3.3vw, 60px); line-height: 1.03; font-weight: 500; letter-spacing: -.055em; transition: color .35s var(--ease); }
+.primaryContact > span { display: block; white-space: nowrap; }
+.primaryContact i { font-style: normal; font-size: .7em; display: inline-block; transition: transform .4s var(--ease); }
+.primaryContact small { display: block; margin-top: 20px; font: 10px/1.7 var(--mono); letter-spacing: .05em; color: #c9c0b3; }
+.primaryContact:hover, .primaryContact:focus-visible { color: #ff926f; }
+.primaryContact:hover i { transform: translate(3px, -3px); }
+.emailPreview { margin-top: 32px; padding-top: 18px; border-top: 1px solid #f4f1ea26; }
+.emailLabel { display: block; font: 8px/1.7 var(--mono); letter-spacing: .05em; color: #b2a99c; margin-bottom: 9px; }
+.email { display: inline-block; font: 14px/1.5 var(--mono); letter-spacing: -.015em; color: #c6bdae; white-space: nowrap; transition: color .4s var(--ease); }
+.email:hover, .email:focus-visible { color: #ff926f; }
+.actions { display: flex; gap: 28px; margin-top: 13px; }
+.actions > * { display: flex; align-items: center; justify-content: space-between; gap: 30px; min-height: 44px; padding: 10px 0; font: 9px/1.6 var(--mono); letter-spacing: .05em; color: #bfb5a5; border-top: 1px solid #f4f1ea38; transition: color .35s; }
+.actions > * > span { font-size: 17px; transition: transform .45s var(--ease); }
+.actions > *:hover, .actions > *:focus-visible { color: #ff926f; }
+.actions > *:hover > span { transform: translate(3px, -3px); }
+.copyStatus { height: 16px; font: 9px/1.6 var(--mono); letter-spacing: .025em; margin: 15px 0 0; color: #ddd6ca; }
+.availability { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px 22px; margin: 38px 0 0; padding-top: 18px; border-top: 1px solid #ff4d1c50; color: #bdb4a5; font: 9px/1.6 var(--mono); letter-spacing: .03em; }
+@media (max-width: 1100px) {
+  .contact { padding: 130px 7% 105px; }
+  .eyebrow { margin-bottom: 16px; }
+  .roleLine { font-size: 9px; margin-bottom: 38px; }
+  .heading { font-size: 7.7vw; }
+  .lower { gap: 6%; margin-top: 55px; }
+  .group legend { font-size: 10px; }
+  .chip { font-size: 10px; padding-right: 10px; }
+  .primaryContact { font-size: 3.4vw; }
+  .email { font-size: 13px; }
+  .actions { flex-wrap: wrap; gap: 16px; }
+  .actions > * { font-size: 9px; gap: 22px; }
+}
+@media (max-width: 767px) {
+  .contact { height: 100svh; min-height: 0; padding: 98px 24px 78px; }
+  .eyebrow { margin-bottom: 14px; font-size: 9px; }
+  .eyebrow > span:last-child { font-size: 8px; }
+  .roleLine { font-size: 8px; letter-spacing: .01em; margin-bottom: 38px; }
+  .heading { font-size: clamp(28px, 7.8vw, 56px); line-height: 1.1; letter-spacing: -.065em; }
+  .heading > span:last-child { margin-left: .65em; }
+  .lower { display: flex; flex-direction: column; align-items: stretch; gap: 38px; margin-top: 46px; }
+  .group { margin-bottom: 25px; }
+  .group legend { font-size: 9px; margin-bottom: 12px; }
+  .chips { gap: 8px; }
+  .chip { min-height: 44px; font-size: 9px; gap: 7px; padding: 8px 10px; }
+  .chipMark { font-size: 12px; }
+  .brief { font-size: 9px; }
+  .brief > span { font-size: 8px; }
+  .emailArea { align-self: stretch; }
+  .primaryContact { font-size: 35px; }
+  .primaryContact small { font-size: 9px; margin-top: 16px; }
+  .emailPreview { margin-top: 25px; }
+  .emailLabel { font-size: 8px; margin-bottom: 12px; }
+  .email { font-size: 13px; }
+  .actions { margin-top: 15px; gap: 25px; flex-wrap: nowrap; }
+  .actions > * { flex: 1; font-size: 9px; gap: 12px; min-height: 44px; }
+  .copyStatus { font-size: 8px; margin-top: 8px; }
+  .availability { flex-direction: column; gap: 8px; font-size: 8px; margin-top: 30px; padding-top: 16px; }
+}
+@media (max-height: 820px) and (min-width: 768px) {
+  .contact { padding-top: 110px; }
+  .eyebrow { margin-bottom: 12px; }
+  .roleLine { margin-bottom: 28px; }
+  .heading { font-size: 6.5vw; }
+  .lower { margin-top: 40px; }
+  .group { margin-bottom: 25px; }
+  .availability { margin-top: 24px; }
+}
+@media (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .chip { cursor: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .heading { transform: rotate(-2deg); }
+}
