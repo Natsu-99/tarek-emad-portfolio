@@ -29,7 +29,7 @@ const getTouchSnapshot = () => window.matchMedia(touchQuery).matches;
 const getServerTouchSnapshot = () => false;
 
 /** The layout owns this drum, so opening a study never resets its position. */
-export function WorkCylinder() {
+export function WorkCylinder({ thumbnails }: { thumbnails: Record<string, string> }) {
   const pathname = usePathname();
   const router = useRouter();
   const caseOpen = pathname !== "/work";
@@ -283,7 +283,6 @@ export function WorkCylinder() {
       return;
     }
     const hasClearPosition = positionPreview(pointer.current.inside ? {clientX: pointer.current.x, clientY: pointer.current.y} : undefined);
-    // Keep the title fallback visible until the actual thumbnail is decoded.
     if (!hasClearPosition) { gsap.set(element, { opacity: 0 }); return; }
     gsap.fromTo(element, { opacity: 0, scale: 0.92 }, {
       opacity: 1,
@@ -397,12 +396,12 @@ export function WorkCylinder() {
     <div className={styles.preview} ref={preview} data-testid="work-preview" data-preview-project={previewProject?.slug} aria-hidden="true" data-visible={selected !== null} data-ready={previewReady}>
       {projects.filter(project => project.cover).map(project => <Image
         key={project.slug}
-        src={project.cover!}
+        src={thumbnails[project.slug]}
         alt=""
         fill
-        sizes="(max-width: 767px) 155px, (max-width: 1100px) 220px, 260px"
+        unoptimized
         loading="eager"
-        fetchPriority="low"
+        decoding="sync"
         className={styles.previewImage}
         data-active={previewProject?.slug === project.slug}
         data-contain={project.coverMode === "contain"}
@@ -412,7 +411,7 @@ export function WorkCylinder() {
           setDecodedCovers(current => current.has(project.slug) ? current : new Set(current).add(project.slug));
         }}
       />)}
-      {(!previewProject?.cover || !previewReady) && <div className={styles.typePreview}><span>{previewProject?.slug === "ui-ux-lab" ? "STUDIES IN PROGRESS" : previewReady ? "A WORLD IN MOTION" : "LOADING PREVIEW"}</span><strong>{previewProject?.title}</strong><i /></div>}
+      {previewProject && !previewProject.cover && <div className={styles.typePreview}><span>{previewProject.slug === "ui-ux-lab" ? "STUDIES IN PROGRESS" : "A WORLD IN MOTION"}</span><strong>{previewProject.title}</strong><i /></div>}
     </div>
     <div className={`${styles.controlBar} mono`} aria-hidden="true">{isTouch ? selected === null ? "TAP A TITLE TO PREVIEW" : "TAP AGAIN TO OPEN" : "SCROLL TO MOVE / HOVER TO PREVIEW / CLICK TO OPEN"}</div>
   </section>;

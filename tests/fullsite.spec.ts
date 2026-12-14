@@ -83,6 +83,12 @@ test("the work cylinder exposes the seven owner-pack titles in order", async ({ 
   await expect(page.locator("[data-cylinder-title]")).toHaveCount(8);
   await expect(page.locator('[data-wrapped-row]')).toHaveText("LUCÍR");
   await expect(page.getByTestId('work-cylinder').getByRole('link')).toHaveCount(7);
+  const covers = page.getByTestId('work-preview').locator('img');
+  expect(await covers.evaluateAll(images => images.filter(image =>
+    image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0
+  ).length)).toBe(5);
+  await page.locator('a[data-project=virex]').hover();
+  await expect(page.getByTestId('work-preview').locator('img[data-active=true]')).toBeVisible();
 });
 
 test("a decaying wheel burst and a title drag each step once across the wrap", async ({ page }) => {
