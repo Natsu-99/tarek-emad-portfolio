@@ -11,6 +11,37 @@ import { TypeLens } from "./type-lens";
 import { BeatClock } from "./beat-clock";
 import { Boot, Sound, IdleInstruments } from "./entry-ritual";
 
+function HomeClock() {
+  const ref = useRef<HTMLTimeElement>(null);
+  useEffect(() => {
+    const time = ref.current;
+    if (!time) return;
+    const formatter = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Africa/Cairo",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hourCycle: "h23",
+    });
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const tick = () => {
+      if (timer) clearTimeout(timer);
+      if (document.hidden) return;
+      const now = new Date();
+      time.textContent = formatter.format(now);
+      time.dateTime = now.toISOString();
+      timer = setTimeout(tick, 1000 - now.getMilliseconds());
+    };
+    tick();
+    document.addEventListener("visibilitychange", tick);
+    return () => {
+      if (timer) clearTimeout(timer);
+      document.removeEventListener("visibilitychange", tick);
+    };
+  }, []);
+  return <div className="home-clock">CAIRO / <time ref={ref}>00:00:00</time></div>;
+}
+
 function Cursor({ host }: { host: HTMLElement | null }) {
   const ref = useRef<HTMLDivElement>(null), label = useRef<HTMLSpanElement>(null);
   useEffect(() => {
@@ -189,7 +220,7 @@ export function Experience({ children }: { children: React.ReactNode }) {
     <TypeLens /><BeatClock /><IdleInstruments /><Particles /><div className="stage-vignette" aria-hidden="true" /><Fragments idle={idle} booting={booting} />
     <div className="site-ui" inert={booting || idle}>
       <div className="chrome-scrim scrim-top" aria-hidden="true" /><div className="chrome-scrim scrim-bottom" aria-hidden="true" /><a className="skip-link" href="#main-content">SKIP TO CONTENT</a>
-      <header className="chrome top-chrome mono"><nav aria-label="Primary" className="quarter-grid">{navigation.map(({ label, href }) => <Link key={href} aria-label={label} onPointerEnter={event => decode(event.currentTarget.firstElementChild as HTMLElement, label, 210)} href={href} className={"nav-link " + ((pathname === href || (href === "/work" && pathname.startsWith("/work/"))) ? "active" : "")} aria-current={(pathname === href || (href === "/work" && pathname.startsWith("/work/"))) ? "page" : undefined}><span aria-hidden="true">{label}</span></Link>)}</nav></header>
+      <header className="chrome top-chrome mono">{pathname === "/" && <HomeClock />}<nav aria-label="Primary" className="quarter-grid">{navigation.map(({ label, href }) => <Link key={href} aria-label={label} onPointerEnter={event => decode(event.currentTarget.firstElementChild as HTMLElement, label, 210)} href={href} className={"nav-link " + ((pathname === href || (href === "/work" && pathname.startsWith("/work/"))) ? "active" : "")} aria-current={(pathname === href || (href === "/work" && pathname.startsWith("/work/"))) ? "page" : undefined}><span aria-hidden="true">{label}</span></Link>)}</nav></header>
       <main ref={page} id="main-content" tabIndex={-1} className="route-content">{pathname.startsWith("/work") && <div className="shared-role mono">{ROLE_LINE}</div>}{children}</main>
       <footer className="chrome bottom-chrome mono"><div className="quarter-grid"><a href={site.instagram} target="_blank" rel="noopener noreferrer" className="footer-link"><span>INSTAGRAM</span><span aria-hidden="true">↗</span></a><a href={site.subsc} target="_blank" rel="noopener noreferrer" className="footer-link"><span>SUBSC.TECH</span><span aria-hidden="true">↗</span></a><button className="footer-link privacy-link" onClick={() => { dialog.current?.showModal(); setCursorHost(dialog.current); window.dispatchEvent(new Event("portfolio:route")); }}><span>PRIVACY</span></button><span className="footer-coordinate"><span className="status-dot" />CAIRO, EG</span></div><div className="edge-credit mono">© 2026 {site.name} — CAIRO</div></footer><Sound visible={!booting} />
     </div>

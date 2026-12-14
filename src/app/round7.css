@@ -1,3 +1,23 @@
+.home-clock {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--grey);
+  line-height: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.home-clock time {
+  display: inline-block;
+  width: 8ch;
+  color: var(--cream);
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 767px) {
+  .home-clock { bottom: calc(100% + 1px); font-size: 9px; line-height: 11px; }
+}
 .chrome .nav-link { transition-duration: .16s; }
 .chrome .nav-marker { transition-duration: .14s; }
 .chrome .footer-link:after { transition-duration: .16s; }
