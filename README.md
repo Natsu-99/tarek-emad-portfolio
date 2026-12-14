@@ -24,12 +24,6 @@ The public contact email is **tarekemad73@gmail.com**. SUBSC is a design-directi
 
 ## Owner review
 
-See `reports/round2-review.md` for current changes, A–H status, motion timings, verification, limitations, screenshots and deployment access status. `reports/review.md` retains the prior hosted-build review.
+[Open the portfolio](https://tarek-emad-portfolio.onrender.com/) or see the [recordings and downloads](https://tarek-emad-portfolio.vercel.app/round7-review/index.html) and [hosted measurements](https://tarek-emad-portfolio.vercel.app/round7-review/evidence.html). The latest test results and remaining checks are in STATUS.md.
 
-## Round 2
-
-Manual ENTER is required on the first visit in a tab, including direct project links. Navigation and reloads in the entered session do not replay the gate. SOUND deliberately says PENDING: no licensed beat has been supplied or approved. Set `soundtrack.src` and record its approved licence in `src/lib/config.ts` to enable the player. It loops at 24% volume and pauses for films and hidden tabs.
-
-Particle tiers are capped at 42,000 / 22,000 / 7,000 / 2,600, with an 850-point Canvas fallback and automatic quality reduction. Reduced motion stops continuous rendering and idle travel. The radial text map affects display type; reading copy stays sharp and portrait/media styling is unchanged.
-
-Current verification and exact deployment status: `reports/round2-review.md`. The Vercel project is linked locally; preview deployment requires an authenticated CLI or Vercel connector.
+Render deploys the main branch. The three films, review recordings and measurement files are hosted separately on Vercel. Keep those local copies under public/portfolio and public/round7-review when updating the media host. Git excludes the media, original documents and working reports. Browser tests record to reports/reviews.

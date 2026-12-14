@@ -9,7 +9,9 @@ playwright-report/
 .vercel
 reports/
 content/
-public/round*-review/
+public/round*-review/*
+!public/round7-review/index.html
+!public/round7-review/evidence.html
 *.webm
 *.mp4
 *.mov
