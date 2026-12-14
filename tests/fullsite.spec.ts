@@ -210,6 +210,10 @@ for (const project of projectCases) {
       expect(asset.startsWith("/portfolio/")).toBe(true);
       expect(realAssets.has(asset.slice("/portfolio/".length))).toBe(true);
     }
+    if (project.slug === "house-of-hor") {
+      await expect(page.locator("#film-title + span")).toHaveText("WEBSITE WALKTHROUGH / 01:12");
+      expect(await page.locator("video").evaluate(video => (video as HTMLVideoElement).duration)).toBeCloseTo(1739 / 24, 3);
+    }
     if (project.slug === "subsc") await expect(page.getByText("DESIGN DIRECTION / PREVIEW", { exact: true })).toBeVisible();
     if (project.slug === "ui-ux-lab") {
       await expect(page.getByText("STUDY IN PROGRESS", { exact: true })).toBeVisible();

@@ -62,7 +62,7 @@ export const projects: Project[] = [
   },
   {
     slug: "house-of-hor", title: "HOUSE OF HOR", category: "WEB DESIGN", place: "Egypt", year: "2025", role: "Design & build",
-    cover: portfolioAssets.houseOfHor.logo, coverMode: "contain", video: portfolioAssets.houseOfHor.film, videoLabel: "WEBSITE WALKTHROUGH / 01:32", portraitVideo: true,
+    cover: portfolioAssets.houseOfHor.logo, coverMode: "contain", video: portfolioAssets.houseOfHor.film, videoLabel: "WEBSITE WALKTHROUGH", portraitVideo: true,
     statement: "Luxury cars, Egyptian soul: a dark, gold-trimmed digital showroom under the eye of Horus.",
     story: "House of HOR is an Egyptian luxury car brand. The site pairs deep green and gold with the Horus falcon mark — a showroom that feels like a private salon, not a listings page.",
     table: [{ label: "TYPE", value: "Web design" }, { label: "PLACE", value: "Egypt" }, { label: "YEAR", value: "2025" }, { label: "ROLE", value: "Design & build" }], gallery: [],
