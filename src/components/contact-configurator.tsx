@@ -87,9 +87,9 @@ export function ContactConfigurator() {
       <div className={styles.emailArea} data-contact-email-area data-contact-body>
         <a href={site.instagram} target="_blank" rel="noreferrer" className={styles.primaryContact} data-contact-primary><span>START A</span><span>CONVERSATION <i aria-hidden="true">↗</i></span><small>INSTAGRAM / @tarq____01</small></a>
         <div className={styles.emailPreview} data-contact-email-preview>
-          <span className={styles.emailLabel} data-contact-email-label>EMAIL PREVIEW / ADDRESS AWAITING CONFIRMATION</span>
-          <a ref={address} href={mailto} className={styles.email} data-contact-address aria-label={`Preview email to ${site.contactEmail}; address awaiting confirmation`} onMouseEnter={event => scrambleLabel(event.currentTarget)} onFocus={event => scrambleLabel(event.currentTarget)}><span data-scramble-label={site.contactEmail} aria-hidden="true">{site.contactEmail}</span></a>
-          <div className={styles.actions} data-contact-actions><a href={mailto} data-testid="write-me">PREVIEW EMAIL <span aria-hidden="true">↗</span></a><button type="button" onClick={copyAddress}>COPY ADDRESS <span aria-hidden="true">+</span></button></div>
+          <span className={styles.emailLabel} data-contact-email-label>EMAIL</span>
+          <a ref={address} href={mailto} className={styles.email} data-contact-address aria-label={`Email ${site.contactEmail}`} onMouseEnter={event => scrambleLabel(event.currentTarget)} onFocus={event => scrambleLabel(event.currentTarget)}><span data-scramble-label={site.contactEmail} aria-hidden="true">{site.contactEmail}</span></a>
+          <div className={styles.actions} data-contact-actions><a href={mailto} data-testid="write-me">WRITE EMAIL <span aria-hidden="true">↗</span></a><button type="button" onClick={copyAddress}>COPY ADDRESS <span aria-hidden="true">+</span></button></div>
           <p className={styles.copyStatus} data-contact-copy-status role="status">{copyStatus || ""}</p>
         </div>
       </div>

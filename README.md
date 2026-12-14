@@ -18,9 +18,9 @@ npm start
 
 ## Content
 
-Project data: `src/lib/projects.ts`. Identity, navigation, scenes, and the single unconfirmed contact-email constant: `src/lib/config.ts`. Original content documents: `content/`. Real assets: `public/portfolio/`.
+Project data: `src/lib/projects.ts`. Identity, navigation, scenes, and contact email: `src/lib/config.ts`. Original content documents: `content/`. Real assets: `public/portfolio/`.
 
-The email remains **hello@example.com** until the owner confirms an address. SUBSC is a design-direction teaser; UI/UX LAB is explicitly in progress. HOR and LUCÍR show the supplied logos and click-to-play videos while additional screens are unavailable. No replacement work imagery has been invented.
+The public contact email is **tarekemad73@gmail.com**. SUBSC is a design-direction teaser; UI/UX LAB is explicitly in progress. HOR and LUCÍR show the supplied logos and click-to-play videos while additional screens are unavailable. No replacement work imagery has been invented.
 
 ## Owner review
 

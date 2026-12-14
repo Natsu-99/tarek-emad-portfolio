@@ -1,7 +1,6 @@
 export const site = {
   name: "TAREK EMAD",
-  // TODO: Replace only after the owner confirms the public contact address.
-  contactEmail: "hello@example.com",
+  contactEmail: "tarekemad73@gmail.com",
   instagram: "https://www.instagram.com/tarq____01/",
   subsc: "https://subsc.tech",
 } as const;

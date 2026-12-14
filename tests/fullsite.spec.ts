@@ -144,20 +144,20 @@ test("contact chips build a live email brief and copy feedback works", async ({ 
   const href = await page.getByTestId("write-me").getAttribute("href");
   const mailto = new URL(href!);
   expect(mailto.protocol).toBe("mailto:");
-  expect(mailto.pathname).toBe("hello@example.com");
+  expect(mailto.pathname).toBe("tarekemad73@gmail.com");
   expect(mailto.searchParams.get("subject")).toBe("BRAND IDENTITY / IN 1–3 MONTHS");
   expect(mailto.searchParams.get("body")).toContain("brand identity");
   expect(mailto.searchParams.get("body")).toContain("in 1–3 months");
   await page.getByRole("button", { name: /COPY ADDRESS/ }).click();
   await expect(page.getByRole("status")).toHaveText("ADDRESS COPIED");
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("hello@example.com");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("tarekemad73@gmail.com");
 
   await page.evaluate(() => {
     Object.defineProperty(navigator.clipboard, "writeText", { configurable: true, value: () => Promise.reject(new DOMException("Not allowed", "NotAllowedError")) });
   });
   await page.getByRole("button", { name: /COPY ADDRESS/ }).click();
   await expect(page.getByRole("status")).toHaveText("ADDRESS SELECTED — COPY TO CLIPBOARD");
-  expect(await page.evaluate(() => window.getSelection()?.toString())).toBe("hello@example.com");
+  expect(await page.evaluate(() => window.getSelection()?.toString())).toBe("tarekemad73@gmail.com");
 });
 
 test("touch selects a project before opening its study", async ({ browser }) => {
