@@ -59,7 +59,10 @@ export function Boot({ complete, deep }: { complete: () => void; deep: boolean }
     const minimal = reducedMotion(), duration = minimal ? 80 : deep ? 1040 : 1540;
     const total = bootLines.reduce((sum, text) => sum + text.length + 7, 0);
     let frame = 0, active = true, lastGlyph = -100;
-    const started = performance.now();
+    // The gate is already visible in the server HTML. Count that time toward
+    // the animation instead of restarting it after the JS bundle arrives.
+    const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+    const started = navigation?.domInteractive || performance.now();
     const tick = (now: number) => {
       const elapsed = Math.max(0, now - started), fraction = Math.min(1, elapsed / duration), amount = Math.floor(fraction * total);
       const blocks = Math.floor(fraction * 20);

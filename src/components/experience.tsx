@@ -124,7 +124,6 @@ export function Experience({ children }: { children: React.ReactNode }) {
   const idleRef = useRef(false);
   const pending = useRef(false), previous = useRef(pathname);
   const finishBoot = useCallback(() => { setBooting(false); requestAnimationFrame(() => { page.current?.focus({ preventScroll: true }); window.dispatchEvent(new Event("portfolio:entered")); }); }, []);
-  useEffect(() => { navigation.forEach(({ href }) => router.prefetch(href)); }, [router]);
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>;
     const wake = () => {

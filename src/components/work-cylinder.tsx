@@ -370,6 +370,7 @@ export function WorkCylinder() {
         return <div className={styles.item} ref={element => { items.current[index] = element; }} key={project.slug} data-selected={selected === index} data-centered={centerIndex === index} style={{ top: "50%" }}>
         <Link
           href={`/work/${project.slug}`}
+          prefetch={!caseOpen && (index === centerIndex || index === selected)}
           draggable={false}
           scroll={false}
           className={styles.title}

@@ -42,6 +42,12 @@ export function CaseStudy({ project }: { project: Project }) {
   }, [router]);
 
   useEffect(() => {
+    // Keyboard navigation can switch cases before the footer links come into view.
+    router.prefetch(`/work/${next.slug}`);
+    router.prefetch(`/work/${previous.slug}`);
+  }, [router, next.slug, previous.slug]);
+
+  useEffect(() => {
     const key = (event: KeyboardEvent) => {
       if (event.altKey || event.ctrlKey || event.metaKey) return;
       if (document.querySelector('[data-testid="boot"]') || document.querySelector("dialog[open]")) return;
