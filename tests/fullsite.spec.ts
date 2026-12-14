@@ -107,6 +107,18 @@ test("a decaying wheel burst and a title drag each step once across the wrap", a
   await page.mouse.up();
   await expect(stage).toHaveAttribute('data-moving', 'false');
   await expect(stage.locator('[data-centered=true] a')).toHaveAttribute('data-project', 'virex');
+  await expect(stage).toHaveAttribute('data-selected', 'virex');
+  await expect(page.getByTestId('work-category-chip')).toHaveText('FASHION DESIGN & FILM');
+  // A long flick ends three rows away. Leave the cursor parked there.
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x, y - 352, { steps: 3 });
+  await page.mouse.up();
+  await expect(stage).toHaveAttribute('data-moving', 'false');
+  await expect(stage.locator('[data-centered=true] a')).toHaveAttribute('data-project', 'purrfy');
+  await expect(stage).toHaveAttribute('data-selected', 'purrfy');
+  await expect(page.getByTestId('work-preview')).toHaveAttribute('data-preview-project','purrfy');
+  await expect(page.getByTestId('work-category-chip')).toHaveText('BRAND IDENTITY');
   await expect(page).toHaveURL(/\/work$/);
   await expect(page.locator('.coding-cursor')).toHaveCSS('opacity','1');
 });

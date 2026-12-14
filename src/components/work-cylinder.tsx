@@ -42,9 +42,11 @@ export function WorkCylinder() {
   const phase = useRef({ value: 0 });
   const latestTarget = useRef(0);
   const dimensions = useRef({ width: 1920, height: 1080 });
-  const touch = useRef({ active: false, moved: false, start: 0, startPhase: 0, pointerId: -1, suppressUntil: 0 });
+  const touch = useRef({ active: false, moved: false, start: 0, startPhase: 0, startedAt: 0, pointerId: -1, suppressUntil: 0 });
   const center = useRef(0);
   const pointer = useRef({ x: 0, y: 0, inside: false });
+  // A title scrolling underneath a parked pointer is not a new hover.
+  const parked = useRef<{x: number; y: number} | null>(null);
   const wasCaseOpen = useRef(caseOpen);
   const selectedRef = useRef<number | null>(null);
   const previewPositionIndex = useRef<number | null>(null);
@@ -130,29 +132,19 @@ export function WorkCylinder() {
     else previewPositionIndex.current = null;
   }, []);
 
-  const settleOn = useCallback((index: number, showPreview = true, duration = .32) => {
-    const target = nearest(index, gsap.isTweening(phase.current) ? latestTarget.current : phase.current.value);
+  const settleOn = useCallback((index: number, duration = .245) => {
+    const target = Math.round(nearest(index, latestTarget.current));
     latestTarget.current = target;
     if (root.current) root.current.dataset.moving = "true";
+    select(null);
     gsap.to(phase.current, { value: target, duration: reducedMotion() ? 0 : duration, ease: "power3.out", overwrite: true, onComplete: () => {
       if (latestTarget.current !== target) return;
       phase.current.value = target;
-      if (root.current) { root.current.dataset.moving = "false"; root.current.dispatchEvent(new CustomEvent("work:settled", { detail: { target, settledAt: performance.now() } })); }
-      // Recheck the pointer after the last transformed frame, including when
-      // the next title moved under it without firing a pointermove.
-      requestAnimationFrame(() => {
-        if (!root.current || root.current.inert || gsap.isTweening(phase.current)) return;
-        if (!showPreview && pointer.current.inside && !touch.current.active) {
-          const { x, y } = pointer.current;
-          const hit = document.elementFromPoint(x, y)?.closest("a[data-project]");
-          const hovered = items.current.findIndex(item => hit && item?.contains(hit));
-          select(hovered < 0 ? null : hovered);
-        }
-        positionPreview();
-      });
+      // Use the snapped row for both labels, even after releasing over another title.
+      select(wrap(target));
+      parked.current = pointer.current.inside ? { ...pointer.current } : null;
     } });
-    select(showPreview ? index : null);
-  }, [positionPreview, select]);
+  }, [select]);
 
   useEffect(() => {
     const element = root.current;
@@ -189,7 +181,7 @@ export function WorkCylinder() {
     let frame = 0;
     let lastProgress = -Infinity;
     let previousPhase = NaN, previousSize = dimensions.current;
-    let gesture = { direction: 0, total: 0, lastAt: 0, lastDelta: 0, triggered: false };
+    let gesture = { direction: 0, total: 0, lastAt: -Infinity, lastDelta: 0, triggered: false };
     const render = (now: number) => {
       const value = phase.current.value;
       if (!document.hidden && (value !== previousPhase || dimensions.current !== previousSize)) {
@@ -224,6 +216,11 @@ export function WorkCylinder() {
           lastProgress = now;
         }
       }
+      if (element.dataset.moving === "true" && !touch.current.active && !gsap.isTweening(phase.current) && value === latestTarget.current) {
+        element.dataset.moving = "false";
+        positionPreview();
+        element.dispatchEvent(new CustomEvent("work:settled", { detail: { target: value, settledAt: performance.now() } }));
+      }
       frame = requestAnimationFrame(render);
     };
     frame = requestAnimationFrame(render);
@@ -236,10 +233,11 @@ export function WorkCylinder() {
       const direction = Math.sign(delta);
       const magnitude = Math.abs(delta);
       const gap = event.timeStamp - gesture.lastAt;
-      const freshPush = gap >= 90 && (magnitude >= gesture.lastDelta * 1.35 || (magnitude >= 32 && magnitude >= gesture.lastDelta * .98));
-      const fading = magnitude < gesture.lastDelta * .85;
-      if (direction !== gesture.direction || gap >= (fading ? 550 : 250) || freshPush || (!gesture.triggered && gap >= 120)) {
-        gesture = { direction, total: 0, lastAt: 0, lastDelta: 0, triggered: false };
+      const freshPush = gap >= 110 && magnitude >= Math.max(8, gesture.lastDelta * 1.45);
+      const separateNotch = gap >= 135 && magnitude >= 40 && magnitude === gesture.lastDelta;
+      const quiet = gap >= (magnitude < gesture.lastDelta ? 550 : 250);
+      if (direction !== gesture.direction || quiet || freshPush || separateNotch || (!gesture.triggered && gap >= 120)) {
+        gesture = { direction, total: 0, lastAt: event.timeStamp, lastDelta: 0, triggered: false };
       }
       gesture.lastAt = event.timeStamp;
       gesture.lastDelta = magnitude;
@@ -248,8 +246,8 @@ export function WorkCylinder() {
       if (gesture.total < 24) return;
       gesture.triggered = true;
       // Accept the next step immediately, including when the last tween is running.
-      const base = Math.round(gsap.isTweening(phase.current) ? latestTarget.current : phase.current.value);
-      settleOn(wrap(base + direction), false);
+      const base = latestTarget.current;
+      settleOn(wrap(base + direction));
     };
     const keydown = (event: KeyboardEvent) => {
       const active = document.activeElement;
@@ -258,7 +256,7 @@ export function WorkCylinder() {
       if (["ArrowDown", "ArrowRight", "ArrowUp", "ArrowLeft"].includes(event.key)) {
         event.preventDefault();
         const direction = event.key === "ArrowDown" || event.key === "ArrowRight" ? 1 : -1;
-        const base = Math.round(gsap.isTweening(phase.current) ? latestTarget.current : phase.current.value);
+        const base = latestTarget.current;
         settleOn(wrap(base + direction));
       } else if (event.key === "Enter" && active?.id === "main-content") {
         event.preventDefault();
@@ -275,7 +273,7 @@ export function WorkCylinder() {
       window.removeEventListener("keydown", keydown);
       document.removeEventListener("visibilitychange", visibility);
     };
-  }, [caseOpen, router, settleOn]);
+  }, [caseOpen, positionPreview, router, settleOn]);
 
   useLayoutEffect(() => {
     const element = preview.current;
@@ -302,6 +300,8 @@ export function WorkCylinder() {
     if (event.pointerType === "mouse") {
       pointer.current = { x: event.clientX, y: event.clientY, inside: true };
       if (gsap.isTweening(phase.current)) return;
+      if (parked.current && Math.hypot(event.clientX - parked.current.x, event.clientY - parked.current.y) < 10) return;
+      parked.current = null;
       const link = (event.target as Element).closest("a[data-project]");
       const index = items.current.findIndex(item => link && item?.contains(link));
       select(index < 0 ? null : index);
@@ -312,11 +312,24 @@ export function WorkCylinder() {
     }
   };
 
+  const finishDrag = (event: React.PointerEvent) => {
+    const drag = touch.current;
+    if (!drag.active || event.pointerId !== drag.pointerId) return;
+    drag.active = false;
+    if (!drag.moved) return;
+    drag.suppressUntil = performance.now() + 400;
+    const distance = event.type === "pointerup" ? drag.start - event.clientY : (phase.current.value - drag.startPhase) * 112;
+    const flick = Math.abs(distance) >= 24 && event.timeStamp - drag.startedAt <= 160;
+    const step = flick || Math.abs(distance) >= 56 ? Math.sign(distance) : 0;
+    settleOn(wrap(drag.startPhase + step), .16);
+  };
+
   return <section
     ref={root}
     className={styles.stage}
     data-testid="work-cylinder"
     data-round="7"
+    data-closing="1"
     onDragStart={event => event.preventDefault()}
     data-case-open={caseOpen}
     data-selected={selectedProject?.slug ?? "none"}
@@ -331,44 +344,24 @@ export function WorkCylinder() {
       if (event.pointerType === "mouse") pointer.current = { x: event.clientX, y: event.clientY, inside: true };
       if (!touch.current.moved && Math.abs(event.clientY - touch.current.start) >= 6) {
         touch.current.moved = true;
-        touch.current.startPhase = phase.current.value;
+        touch.current.startPhase = latestTarget.current;
         root.current?.setPointerCapture(event.pointerId);
         gsap.killTweensOf(phase.current);
-        latestTarget.current = Math.round(phase.current.value);
         if (root.current) root.current.dataset.moving = "true";
       }
       if (touch.current.moved) {
         select(null);
         const progress = Math.max(-1, Math.min(1, (touch.current.start - event.clientY) / 112));
-        const start = Math.round(touch.current.startPhase);
-        phase.current.value = Math.max(start - 1, Math.min(start + 1, touch.current.startPhase + progress));
+        phase.current.value = touch.current.startPhase + progress;
       }
     }}
     onPointerDown={event => {
       if (event.button !== 0 || !event.isPrimary) return;
-      touch.current = { active: true, moved: false, start: event.clientY, startPhase: phase.current.value, pointerId: event.pointerId, suppressUntil: 0 };
+      touch.current = { active: true, moved: false, start: event.clientY, startPhase: latestTarget.current, startedAt: event.timeStamp, pointerId: event.pointerId, suppressUntil: 0 };
     }}
-    onPointerUp={event => {
-      if (!touch.current.active || event.pointerId !== touch.current.pointerId) return;
-      if (touch.current.moved) {
-        touch.current.suppressUntil = performance.now() + 400;
-        const start = Math.round(touch.current.startPhase);
-        const destination = Math.max(start - 1, Math.min(start + 1, Math.round(phase.current.value)));
-        settleOn(wrap(destination), false, .18);
-      }
-      if (root.current?.hasPointerCapture(event.pointerId)) root.current.releasePointerCapture(event.pointerId);
-      touch.current.active = false;
-    }}
-    onPointerCancel={event => {
-      if (event.pointerId !== touch.current.pointerId) return;
-      if (touch.current.moved) {
-        touch.current.suppressUntil = performance.now() + 400;
-        const start = Math.round(touch.current.startPhase);
-        const destination = Math.max(start - 1, Math.min(start + 1, Math.round(phase.current.value)));
-        settleOn(wrap(destination), false, .18);
-      }
-      touch.current.active = false;
-    }}
+    onPointerUp={finishDrag}
+    onPointerCancel={finishDrag}
+    onLostPointerCapture={finishDrag}
     onPointerLeave={() => { pointer.current.inside = false; if (!isTouch && !touch.current.active) select(null); }}
   >
     <h1 className={styles.srOnly}>Selected work by TAREK EMAD</h1>
@@ -383,7 +376,7 @@ export function WorkCylinder() {
           data-project={project.slug}
           data-cursor="OPEN"
           aria-label={`${project.title}, ${project.category}. ${isTouch ? "Tap to preview, tap again to open." : "Hover to preview, activate to open."}`}
-          onFocus={event => { if (event.currentTarget.matches(":focus-visible")) settleOn(index); }}
+          onFocus={event => { if (!touch.current.active && event.currentTarget.matches(":focus-visible")) settleOn(index); }}
           onBlur={event => { if (!root.current?.contains(event.relatedTarget as Node)) select(null); }}
           onClick={event => {
             if (performance.now() < touch.current.suppressUntil) { event.preventDefault(); return; }
@@ -400,7 +393,7 @@ export function WorkCylinder() {
       </div>
     </div>
     <div ref={categoryChip} className={styles.categoryChip} data-testid="work-category-chip" data-visible={selected !== null} aria-hidden="true">{selectedProject?.category}</div>
-    <div className={styles.preview} ref={preview} data-testid="work-preview" aria-hidden="true" data-visible={selected !== null} data-ready={previewReady}>
+    <div className={styles.preview} ref={preview} data-testid="work-preview" data-preview-project={previewProject?.slug} aria-hidden="true" data-visible={selected !== null} data-ready={previewReady}>
       {projects.filter(project => project.cover).map(project => <Image
         key={project.slug}
         src={project.cover!}
