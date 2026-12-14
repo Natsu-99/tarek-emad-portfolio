@@ -19,3 +19,5 @@ Contact — Set tarekemad73@gmail.com for the contact page, copy action, mail li
 HOUSE OF HOR · Cut 240 frames from each end of the silent 24 fps walkthrough. The trimmed video runs 72.458333 s (1,739 frames). Decoded pixel checksums matched every retained original frame. Asset SHA-256 fbc71cfbcb36fd321b68ad80f8cb28532df3524308445e0a7338d5dce30e6cf8. The case now reads its duration directly from the film. The MP4 stays on the media host.
 
 Home clock · Added Cairo time above the home navigation, aligned to each wall-clock second. Desktop and mobile checks in a Los Angeles browser saw four correct ticks each with zero movement in the clock, navigation or headline container. The clock disappears on Work.
+
+Screensaver · Rewrote all 23 idle phrases as short, mixed-case JavaScript snippets in the site’s mono face. The existing slots, idle delays, beat and fade logic, camera, and particle layers are unchanged. The idle regression test now checks the visible snippets and typography.

@@ -45,6 +45,12 @@
   opacity: .96;
   filter: blur(0);
 }
+.idle-sentence .fragment-copy {
+  font-family: var(--mono);
+  text-transform: none;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
 .experience[data-idle="true"] .idle-sentence[data-slot="0"],
 .experience[data-idle="true"] .idle-sentence[data-slot="1"],
 .experience[data-idle="true"] .idle-sentence[data-slot="2"] { top: 13%; }

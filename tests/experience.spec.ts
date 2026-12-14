@@ -87,6 +87,12 @@ test("idle replaces every page with travelling words and suspends while hidden",
   expect(idleLayout.length).toBeLessThanOrEqual(3);
   expect(new Set(idleLayout.map(slot => Math.floor(slot / 3))).size).toBe(idleLayout.length);
   await expect(page.locator(".idle-sentence")).toHaveCount(23);
+  const snippets = visibleSentences.locator(".fragment-copy");
+  await expect(snippets.first()).toHaveCSS("font-family", /mono/i);
+  await expect(snippets.first()).toHaveCSS("text-transform", "none");
+  for (const snippet of await snippets.allTextContents()) {
+    expect(snippet).toMatch(/[a-z].*[;{}]/);
+  }
   const camera = await experience.getAttribute("data-camera");
   const frames = Number(await page.getByTestId("particle-stage").getAttribute("data-frames"));
   await expect.poll(() => experience.getAttribute("data-camera")).not.toBe(camera);
