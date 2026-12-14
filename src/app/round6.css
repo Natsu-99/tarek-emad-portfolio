@@ -67,7 +67,8 @@
 #about-scroll [data-practice-heading] {
   width: max-content;
   max-width: none;
-  margin-left: clamp(-190px, -10vw, -70px);
+  /* Leave room for the italic overhang and the chapter rail. */
+  margin-left: calc(clamp(24px, 2vw, 40px) - 7vw);
   padding-bottom: .1em;
   overflow: visible;
   font-style: italic;
@@ -166,7 +167,7 @@
   .experience[data-idle="true"] .idle-sentence[data-slot="8"] { left: 7%; }
   #about-scroll [data-practice-heading] {
     max-width: none;
-    margin-left: -18px;
+    margin-left: 0;
     padding-bottom: .12em;
     font-size: clamp(34px, 9vw, 66px);
     line-height: 1.12;
