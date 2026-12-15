@@ -23,3 +23,7 @@ Home clock · Added Cairo time above the home navigation, aligned to each wall-c
 Screensaver · Rewrote all 23 idle phrases as short, mixed-case JavaScript snippets in the site’s mono face. The existing slots, idle delays, beat and fade logic, camera, and particle layers are unchanged. The idle regression test now checks the visible snippets and typography.
 
 Hosted checks · At f4f30db, both Render and Vercel displayed four consecutive Cairo seconds with zero measured layout movement on desktop and mobile. Home idle began after 45.007 s and 45.004 s respectively, with three initial rows, two further reveals and a moving background. Both hosts played the 72.458 s HOR cut. The complete isolated Render run passed 31/31 in 3 min 48 s after a concurrent recording run timed out in the privacy dialog test. The review archive now includes 40 recordings or historical slideshows plus a 168 s timelapse.
+
+Strengthening · 15 December 2026
+
+1. Lens and bloom · Applied radial displacement to the Work rows, increased curvature on display headings, added a highlight bloom pass and depth-dependent glows for near particles. Readable copy, media and chrome remain outside the lens. Baseline frames recorded on Render and the reference at 1920 × 959.

@@ -43,12 +43,17 @@ void main(){
   p.x+=wind*.095;
   p*=1.0+.13*u_burst+.012*u_pulse;
   if(u_resolution.x/u_resolution.y<.75) p.x*=1.35;
-  p*=1.0+min(dot(p,p),2.4)*.11;
+  // Peripheral rays bend more on the near plane. Keep the central cloud dense.
+  float edge=min(dot(p,p),2.4);
+  p*=1.0+edge*(.16+.085*depth);
+  p.y+=.055*p.x*p.x*(p.y+.3);
   float rise=clamp((u_rise-.22*a_seed.w)/.78,0.,1.);
   p.y=mix(-1.14-depth*.25,p.y,1.-pow(1.-rise,3.));
   gl_Position=vec4(p,0.,1.);
   float size=(1.12+1.78*depth*depth+.44*loose)*(u_resolution.x<768.0?.76:1.);
-  gl_PointSize=min(size*u_dpr*(1.+.08*u_pulse),u_pointcap);
+  // Only the nearest sparks need space for a wide halo.
+  float nearGlow=smoothstep(.80,1.,depth);
+  gl_PointSize=min(size*u_dpr*(1.+.08*u_pulse)*(1.+1.25*nearGlow),u_pointcap);
   v_alpha=(.45+depth*.88)*(.84+.16*strand)*(1.+u_burst*.66+u_breathe*.16+.2*u_pulse)*u_density;
   v_alpha*=1.-smoothstep(.59,1.22,abs(p.x))*.8;
   v_depth=depth;
@@ -59,8 +64,11 @@ varying float v_alpha;
 varying float v_depth;
 void main(){
   vec2 point=gl_PointCoord-.5;
-  float core=exp(-dot(point,point)*12.);
-  float alpha=core*v_alpha;
+  float nearGlow=smoothstep(.80,1.,v_depth);
+  float radius2=dot(point,point);
+  float core=exp(-radius2*mix(12.,66.,nearGlow));
+  float halo=.14*nearGlow*exp(-radius2*10.);
+  float alpha=(core+halo)*v_alpha;
   vec3 ember=mix(vec3(.75,.155,.035),vec3(1.,.64,.36),v_depth*v_depth);
   ember.b+=max(0.,-point.x)*.22;
   gl_FragColor=vec4(ember*alpha,alpha);
@@ -169,7 +177,7 @@ export function Particles() {
       if (frames % 8 === 1 || motion.matches) {
         el.dataset.particles = String(count); el.dataset.renderer = "webgl"; el.dataset.scene = sceneValue.toFixed(2);
         el.dataset.cameraX = (x * innerWidth * .227).toFixed(1); el.dataset.cameraY = (y * innerHeight * .1325).toFixed(1);
-        el.dataset.idle = String(idle); el.dataset.lens = "barrel-0.11"; el.dataset.dpr = dpr.toFixed(2);
+        el.dataset.idle = String(idle); el.dataset.lens = "barrel-0.16-0.245"; el.dataset.dpr = dpr.toFixed(2);
         el.dataset.breathe = breath.toFixed(2); el.dataset.burst = burst.toFixed(2);
       }
       if (!motion.matches) frame = requestAnimationFrame(render);
@@ -261,11 +269,11 @@ function fallback(el: HTMLCanvasElement, motion: MediaQueryList, getRoute: () =>
       px = (px * current.spread + current.focus) * perspective - x * (.026 + z * z * .255);
       py = py * current.spread * perspective - y * (.018 + z * z * .2);
       py = py * .34 - .27; if (aspect < .7) px *= 1.35;
-      const lens = 1 + Math.min(px * px + py * py, 2.4) * .075;
+      const lens = 1 + Math.min(px * px + py * py, 2.4) * (.16 + .085 * z);
       const sx = (px * lens + 1) * innerWidth * .5, sy = (1 - py * lens) * innerHeight * .5;
       ctx.fillStyle = `rgba(255,77,28,${.16 + z * .5})`; ctx.beginPath(); ctx.arc(sx, sy, .7 + z * 1.4, 0, Math.PI * 2); ctx.fill();
     }
-    frames++; el.dataset.frames = String(frames); el.dataset.cameraX = (x * innerWidth * .14).toFixed(1); el.dataset.cameraY = (y * innerHeight * .109).toFixed(1); el.dataset.scene = sceneValue.toFixed(2); el.dataset.idle = String(idle); el.dataset.lens = "barrel-0.075";
+    frames++; el.dataset.frames = String(frames); el.dataset.cameraX = (x * innerWidth * .14).toFixed(1); el.dataset.cameraY = (y * innerHeight * .109).toFixed(1); el.dataset.scene = sceneValue.toFixed(2); el.dataset.idle = String(idle); el.dataset.lens = "barrel-0.16-0.245";
     if (!motion.matches) frame = requestAnimationFrame(draw);
   };
   const start = () => { cancelAnimationFrame(frame); previous = 0; if (!document.hidden) frame = requestAnimationFrame(draw); };

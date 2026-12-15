@@ -14,7 +14,7 @@
 .experience .identity .name-label{font:530 24px/1.12 var(--font-sans),sans-serif;letter-spacing:-.045em;color:#eeeae4}
 .experience .identity .identity-sub{font-size:11px;letter-spacing:.02em;color:#acaaa5}
 .poster .headline-perspective{top:40.5%;left:18.6%;width:67%;perspective:none}
-.poster .headline-plane{transform:translate3d(calc(var(--camera-x) * -10vw),calc(var(--camera-y) * -3.5vh),0);will-change:transform}
+.poster .headline-plane{transform:perspective(1700px) translate3d(calc(var(--camera-x) * -8vw),calc(var(--camera-y) * -2.7vh),0) rotateY(calc(var(--camera-x) * -7deg)) rotateX(calc(var(--camera-y) * 4deg)) rotateZ(calc(var(--camera-x) * 1deg));will-change:transform}
 .poster .poster-headline{font-size:clamp(50px,min(4.6vw,10vh),100px);font-weight:565;line-height:.96;letter-spacing:-.065em;text-shadow:0 0 8px #f5eee844;color:#f1eee9}
 .poster .headline-line:nth-child(n){animation:none;transform:none;margin:0}
 .poster .headline-line:nth-child(2){margin-left:47.5%}

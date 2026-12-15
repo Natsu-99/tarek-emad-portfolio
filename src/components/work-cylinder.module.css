@@ -58,7 +58,7 @@
   white-space: nowrap;
   transform: scaleX(var(--title-stretch, 1));
   transform-origin: center center;
-  filter: blur(3px);
+  filter: url(#row-lens) blur(3px);
   will-change: transform, opacity;
   text-shadow: 0 0 3px #f4f1ea78, 0 0 20px #f4f1ea50, 0 0 55px #f4f1ea22, .8px 0 #ff805c20, -.8px 0 #8cc9e420;
   transition: opacity .1s ease-out;
@@ -71,7 +71,7 @@
   text-shadow: 0 0 4px #fff, 0 0 16px #f4f1eac9, 0 0 48px #f4f1ea80, 0 0 90px #f4f1ea32, 1px 0 #ff805c35, -1px 0 #8cc9e430;
 }
 .item[data-centered="true"] .titleText,
-.item[data-selected="true"] .titleText { filter: none; }
+.item[data-selected="true"] .titleText { filter: url(#row-lens); }
 .drum[data-has-selection="true"] .item:not([data-selected="true"]) .titleText {
   opacity: .58;
 }
