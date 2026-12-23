@@ -73,3 +73,5 @@ Owner correction · First Home visit now waits for ENTER with a glowing name, co
 Home input · A primary hold on the poster, text, navigation or background starts breathing; release, cancellation, window blur and visibility changes stop it. Keep short taps and keyboard actions, suppress long-press navigation and native selection.
 
 Idle · The 23 existing phrases now type out over travelling file tabs, fading line numbers, syntax and vector paths. Preserve the 45/60-second triggers and slots. Wake immediately on mouse, keyboard, touch or other input.
+
+B1 · Added a shared native-scroll reel: per-page moving world atmospheres, transform/opacity-only title/image/line motion, masked image parallax, and glow restored on About and case display type. Key handlers bind in layout before paint and transitions remain fast. Reduced-motion removes the transforms.

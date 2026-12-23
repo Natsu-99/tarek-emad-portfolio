@@ -4,8 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { Reel } from "./reel";
 import type { Project } from "@/lib/projects";
 import { projects } from "@/lib/projects";
 import { rememberReading } from "@/lib/reading-position";
@@ -87,8 +86,7 @@ export function CaseStudy({ project, still, filmStill, thumbs }: { project: Proj
     if (pending.current) return;
     pending.current = true;
     film.current?.pause();
-    if (reducedMotion()) { router.push(href, { scroll: false }); return; }
-    gsap.to(root.current, { opacity: 0.14, duration: 0.12, ease: "power3.inOut", onComplete: () => router.push(href, { scroll: false }) });
+    router.push(href, { scroll: false });
   }, [router]);
 
   useEffect(() => {
@@ -97,8 +95,9 @@ export function CaseStudy({ project, still, filmStill, thumbs }: { project: Proj
     router.prefetch(`/work/${previous.slug}`);
   }, [router, next.slug, previous.slug]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const key = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.repeat) return;
       if (event.altKey || event.ctrlKey || event.metaKey || document.fullscreenElement) return;
       if (document.querySelector('[data-testid="boot"]') || document.querySelector("dialog[open]")) return;
       if ((event.target as HTMLElement).closest("input,textarea,[contenteditable=true]")) return;
@@ -114,20 +113,10 @@ export function CaseStudy({ project, still, filmStill, thumbs }: { project: Proj
   }, [navigate, next.slug, previous.slug]);
 
   useLayoutEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
     pending.current = false;
     const scroll = scroller.current!;
     const article = root.current!;
     const save = rememberReading(scroll, film.current);
-    const reduced = reducedMotion();
-    const ctx = gsap.context(() => {
-      if (!reduced) {
-        root.current?.querySelectorAll<HTMLElement>("[data-gallery-reveal]").forEach((figure, i) => {
-          gsap.fromTo(figure, { y: 16, opacity: 0.7 }, { y: 0, opacity: 1, duration: 0.27, delay: (i % 2) * 0.06, ease: "power3.out", scrollTrigger: { trigger: figure, scroller: scroll, start: "top 94%", once: true } });
-        });
-        gsap.fromTo(`.${styles.table} > div`, { opacity: .78, y: 8 }, { opacity: 1, y: 0, stagger: 0.04, duration: 0.38, ease: "power3.out", scrollTrigger: { trigger: `.${styles.table}`, scroller: scroll, start: "top 88%", once: true } });
-      }
-    }, root);
     const chapters = [...scroll.querySelectorAll<HTMLElement>("[data-section]")];
     const controls = [...article.querySelectorAll<HTMLButtonElement>("[data-jump]")];
     const updateProgress = () => {
@@ -145,7 +134,7 @@ export function CaseStudy({ project, still, filmStill, thumbs }: { project: Proj
     const resize = new ResizeObserver(updateProgress);
     resize.observe(scroll);
     const focus = requestAnimationFrame(() => { title.current?.focus({ preventScroll: true }); updateProgress(); });
-    return () => { save(); cancelAnimationFrame(focus); resize.disconnect(); ctx.revert(); scroll.removeEventListener("scroll", updateProgress); };
+    return () => { save(); cancelAnimationFrame(focus); resize.disconnect(); scroll.removeEventListener("scroll", updateProgress); };
   }, [project.slug, project.title]);
 
   const jump = (section: string) => {
@@ -172,23 +161,24 @@ export function CaseStudy({ project, still, filmStill, thumbs }: { project: Proj
     </div>
     <nav className={styles.rail} aria-label="Case study sections"><div className={styles.progress}><span ref={progress} /></div>{sections.map(section => <button key={section.id} data-jump={section.id} onClick={() => jump(section.id)}>{section.label}</button>)}</nav>
     <div ref={scroller} className={styles.scroller} id="case-scroll" role="region" tabIndex={0} aria-label={`${project.title} case study content`}>
+      <Reel kind={project.slug} />
       <section className={`${styles.cover} ${!project.cover ? styles.typeCover : ""}`} data-section="cover">
-        <div className={styles.coverMedia}>
+        <div data-reel="image" className={styles.coverMedia}>
         {project.cover ? <Image src={project.cover} alt={project.title + " — " + project.category.toLowerCase()} fill unoptimized preload fetchPriority="high"
           className={styles.coverImage} style={{ objectFit: "contain", backgroundImage: still ? "url(" + still + ")" : undefined }} /> : <div className={styles.typeWorld} aria-hidden="true"><span>{project.slug === "subsc" ? "COMMERCE\nIN MOTION" : "IDEA\nIN PROGRESS"}</span><i /><i /><i /></div>}
         <div className={styles.coverShade} />
         </div>
         <div className={styles.coverMeta}><span className={styles.coverIndex}>{index < 0 ? "CAMPAIGN STUDY / VIREX 2026" : `SELECTED WORK / ${String(index + 1).padStart(2, "0")}`}</span><span>{project.category}</span><span>{[project.place, project.year].filter(Boolean).join(" / ")}</span></div>
-        <div className={styles.coverBottom}>{project.status && <span className={styles.status}>{project.status}</span>}<h1 id="case-title" ref={title} tabIndex={-1} className={project.title.length > 10 ? styles.longTitle : ""}>{project.title}</h1><button onClick={() => jump("overview")} className={styles.explore}>SCROLL <span aria-hidden="true" className={styles.scrollCaret}>|_</span></button></div>
+        <div data-reel="title" className={styles.coverBottom}>{project.status && <span className={styles.status}>{project.status}</span>}<h1 id="case-title" ref={title} tabIndex={-1} className={project.title.length > 10 ? styles.longTitle : ""}>{project.title}</h1><button onClick={() => jump("overview")} className={styles.explore}>SCROLL <span aria-hidden="true" className={styles.scrollCaret}>|_</span></button></div>
       </section>
       <section className={styles.overview} data-section="overview" aria-labelledby="overview-title">
         <span className={styles.sectionLabel} id="overview-title">THE IDEA / OVERVIEW</span><CodeLine className={styles.codeLine} code={"case.open(" + JSON.stringify(project.slug) + "); // TAREK EMAD"} />
-        <h2 className={styles.statement} data-illuminate><Words text={project.statement} statement /></h2>
-        <div className={styles.details}><dl className={styles.table}>{project.table.map(row => <div key={row.label}><dt>{row.label}</dt><dd>{row.value}</dd></div>)}</dl><p className={styles.story} data-illuminate><Words text={project.story} /></p></div>
+        <h2 data-reel="title" className={styles.statement} data-illuminate><Words text={project.statement} statement /></h2>
+        <div className={styles.details}><dl className={styles.table}>{project.table.map(row => <div data-reel="line" key={row.label}><dt>{row.label}</dt><dd>{row.value}</dd></div>)}</dl><p data-reel="copy" className={styles.story} data-illuminate><Words text={project.story} /></p></div>
         {launchUrl && <a href={launchUrl} target="_blank" rel="noopener noreferrer" className={styles.launchPanel} data-cursor="LAUNCH"><span>LAUNCH WEBSITE<small>{new URL(launchUrl).hostname}</small></span><span aria-hidden="true">↗</span></a>}
         {project.slug === "subsc" && <p className={styles.editorialNote}>A look at the design direction. The complete visual story follows the site launch.</p>}
       </section>
-      {project.video && <section className={styles.filmSection} data-section="film" aria-labelledby="film-title"><div className={styles.filmLabel}><h2 id="film-title">{project.slug === "lucir" ? "THE PROCESS" : "IN MOTION"}</h2><span>{project.videoLabel} / {clock(duration)}</span></div><div className={`${styles.videoFrame} ${project.portraitVideo ? styles.portraitVideo : ""}`}><div className={styles.screen} ref={screen} onClick={() => playing ? film.current?.pause() : void play()} />{!playing && <span className={styles.playIcon} aria-hidden="true">▷</span>}</div><div className={styles.filmControls} aria-label="Film playback controls"><button onClick={() => playing ? film.current?.pause() : void play()} aria-label={playing ? "Pause film" : "Play film"}>{playing ? "PAUSE" : "PLAY"}</button><span className={styles.filmTime} aria-live="off">{clock(currentTime)} / {duration > 0 ? clock(duration) : "—"}</span><input className={styles.filmSeek} aria-label="Film progress" type="range" min={0} max={duration || 1} step={0.1} value={currentTime} disabled={!duration} onChange={event => { if (film.current) { film.current.currentTime = Number(event.currentTarget.value); setCurrentTime(Number(event.currentTarget.value)); } }} /><button onClick={() => { if (film.current) film.current.muted = !film.current.muted; }} aria-label={muted ? "Unmute film" : "Mute film"}>{muted ? "UNMUTE" : "MUTE"}</button><button onClick={() => {
+      {project.video && <section className={styles.filmSection} data-section="film" aria-labelledby="film-title"><div data-reel="line" className={styles.filmLabel}><h2 id="film-title">{project.slug === "lucir" ? "THE PROCESS" : "IN MOTION"}</h2><span>{project.videoLabel} / {clock(duration)}</span></div><div className={`${styles.videoFrame} ${project.portraitVideo ? styles.portraitVideo : ""}`}><div className={styles.screen} ref={screen} onClick={() => playing ? film.current?.pause() : void play()} />{!playing && <span className={styles.playIcon} aria-hidden="true">▷</span>}</div><div className={styles.filmControls} aria-label="Film playback controls"><button onClick={() => playing ? film.current?.pause() : void play()} aria-label={playing ? "Pause film" : "Play film"}>{playing ? "PAUSE" : "PLAY"}</button><span className={styles.filmTime} aria-live="off">{clock(currentTime)} / {duration > 0 ? clock(duration) : "—"}</span><input className={styles.filmSeek} aria-label="Film progress" type="range" min={0} max={duration || 1} step={0.1} value={currentTime} disabled={!duration} onChange={event => { if (film.current) { film.current.currentTime = Number(event.currentTarget.value); setCurrentTime(Number(event.currentTarget.value)); } }} /><button onClick={() => { if (film.current) film.current.muted = !film.current.muted; }} aria-label={muted ? "Unmute film" : "Mute film"}>{muted ? "UNMUTE" : "MUTE"}</button><button onClick={() => {
           const player = film.current as (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null;
           const section = player?.closest("section");
           if (document.fullscreenElement) void document.exitFullscreen();
@@ -196,9 +186,9 @@ export function CaseStudy({ project, still, filmStill, thumbs }: { project: Proj
           else if (player?.webkitEnterFullscreen) player.webkitEnterFullscreen();
           else setPlayError("Fullscreen is unavailable on this device.");
         }} aria-label="Fullscreen film">FULLSCREEN ↗</button></div>{playError && <p role="status" className={styles.editorialNote}>{playError}</p>}</section>}
-      {!!project.gallery.length && <section className={`${styles.gallery} ${project.slug === "ink-posters" ? styles.inkGallery : ""} ${project.slug === "purrfy" ? styles.purrfyGallery : ""} ${project.slug === "virex" ? styles.virexGallery : ""}`} data-section="gallery" aria-labelledby="gallery-title"><div className={styles.galleryLabel}><h2 id="gallery-title">THE WORK / GALLERY</h2><span>{project.slug === "virex" ? "03 ORIGINALS / 02 DETAILS" : `${String(project.gallery.length).padStart(2, "0")} VIEWS`}</span></div><GalleryViewer project={project} thumbs={thumbs} /></section>}
+      {!!project.gallery.length && <section className={`${styles.gallery} ${project.slug === "ink-posters" ? styles.inkGallery : ""} ${project.slug === "purrfy" ? styles.purrfyGallery : ""} ${project.slug === "virex" ? styles.virexGallery : ""}`} data-section="gallery" aria-labelledby="gallery-title"><div data-reel="line" className={styles.galleryLabel}><h2 id="gallery-title">THE WORK / GALLERY</h2><span>{project.slug === "virex" ? "03 ORIGINALS / 02 DETAILS" : `${String(project.gallery.length).padStart(2, "0")} VIEWS`}</span></div><GalleryViewer project={project} thumbs={thumbs} /></section>}
       {project.slug === "ai-creation" && <section className={styles.futureWork} aria-labelledby="ai-next-title"><div><span className={styles.sectionLabel}>AI ARCHIVE / OPEN SLOTS</span><h2 id="ai-next-title">THE NEXT<br />DIRECTION.</h2></div><div className={styles.futureSlots}><p>One confirmed campaign. More AI work will appear here when TAREK EMAD supplies it.</p><dl><div><dt>02 / NEXT AI PROJECT</dt><dd>AWAITING OWNER’S WORK</dd></div><div><dt>03 / NEXT AI PROJECT</dt><dd>AWAITING OWNER’S WORK</dd></div></dl></div></section>}
-      <footer className={styles.nextSection} aria-label="Browse projects"><div className={styles.projectPanels}>{[{ project: previous, label: "PREVIOUS PROJECT", arrow: "←" }, { project: next, label: "NEXT PROJECT", arrow: "→" }].map(item => <Link key={item.label} href={`/work/${item.project.slug}`} scroll={false} className={styles.nextProject} onClick={event => transitionLink(event, `/work/${item.project.slug}`)}>{item.project.cover && <Image src={item.project.cover} alt="" fill sizes="(max-width: 767px) 100vw, 50vw" className={styles.nextImage} />}<div className={styles.nextShade} /><span className={styles.nextMeta}>{item.label}<span aria-hidden="true">{item.arrow}</span></span><span className={styles.nextTitle}>{item.project.title}</span><span className={styles.nextCategory}>{item.project.category}</span></Link>)}</div><Link href="/work" scroll={false} onClick={event => transitionLink(event, "/work")} className={styles.allWork}>ALL WORK <span aria-hidden="true">↗</span></Link></footer>
+      <footer className={styles.nextSection} aria-label="Browse projects"><div data-reel="image" className={styles.projectPanels}>{[{ project: previous, label: "PREVIOUS PROJECT", arrow: "←" }, { project: next, label: "NEXT PROJECT", arrow: "→" }].map(item => <Link key={item.label} href={`/work/${item.project.slug}`} scroll={false} className={styles.nextProject} onClick={event => transitionLink(event, `/work/${item.project.slug}`)}>{item.project.cover && <Image src={item.project.cover} alt="" fill sizes="(max-width: 767px) 100vw, 50vw" className={styles.nextImage} />}<div className={styles.nextShade} /><span className={styles.nextMeta}>{item.label}<span aria-hidden="true">{item.arrow}</span></span><span className={styles.nextTitle}>{item.project.title}</span><span className={styles.nextCategory}>{item.project.category}</span></Link>)}</div><Link href="/work" scroll={false} onClick={event => transitionLink(event, "/work")} className={styles.allWork}>ALL WORK <span aria-hidden="true">↗</span></Link></footer>
     </div>
   </div>;
 }

@@ -49,9 +49,20 @@
  #about-scroll summary {grid-template-columns:1fr 24px;gap:8px}
  #about-scroll summary span+span {grid-column:1;font-size:19px}
  #about-scroll summary::after {grid-column:2;grid-row:1/3}
- #about-scroll>div:first-child {display:none}
  #about-scroll [data-practice-heading] [data-heading-line] {max-width:100%;white-space:normal}
 }
 .experience[data-route='case'] .scrim-bottom {display:none!important}
 .code-cursor-active #case-scroll dialog[open] :is(button,button *,img) {cursor:pointer!important}
 .code-cursor-active #case-scroll :fullscreen :is(button,video,input) {cursor:pointer!important}
+/* Glow lives on the moving display line. Paragraphs retain a solid core. */
+.experience #about-scroll [data-practice-heading],.experience #case-scroll :is(#case-title,h2),.experience #case-scroll [data-section='overview'] h2{filter:none;text-shadow:0 0 2px #fff9,0 0 10px #f7f3e888,0 0 32px #f9e3d755,0 0 52px #ff633422}
+.experience #case-scroll [data-section='overview'] [data-word]{color:inherit}
+[data-reel=line]{transform-origin:left center}
+[data-reel=image]{overflow:clip}
+[data-reel=image][data-gallery-reveal]{overflow:visible}
+@media(prefers-reduced-motion:no-preference){
+ #case-scroll [data-reel=title],#about-scroll [data-reel=title]{transition:text-shadow .15s}
+ #case-scroll [data-reel=title]:hover,#about-scroll [data-reel=title]:hover{text-shadow:0 0 4px #fff,0 0 24px #ff966ab3}
+ #case-scroll [data-reel=title] {animation:case-print .38s var(--ease) both}
+ @keyframes case-print{from{transform:translateY(24px) scaleY(1.12);opacity:.35}to{transform:none;opacity:1}}
+}

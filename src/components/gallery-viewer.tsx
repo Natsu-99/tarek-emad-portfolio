@@ -25,7 +25,7 @@ export function GalleryViewer({ project, thumbs }: { project: Project; thumbs: R
   };
   return <>
     <div ref={grid} className={styles.galleryGrid}>
-      {items.map((entry, i) => <figure data-gallery-reveal data-crop={entry.crop} key={i}
+      {items.map((entry, i) => <figure data-reel="image" data-gallery-reveal data-crop={entry.crop} key={i}
         className={[styles.galleryItem, i === 0 && styles.panoramic, entry.crop && styles[entry.crop]].filter(Boolean).join(" ")}>
         <button type="button" className={styles.galleryViewport} data-cursor="ZOOM" aria-label={"View " + (i+1) + ": " + entry.alt}
           onClick={() => {
