@@ -59,3 +59,30 @@
 @media(max-height:740px) and (max-width:767px){.poster .intro{top:59%}.poster .intro p{font-size:14px}.poster .scene-label{top:20%}.poster .breathe-control{top:50%}.orbit-code{display:none}}
 @media(max-height:660px){.experience[data-route="/"]{height:100dvh;min-height:0}.experience[data-route="/"] .route-content{overflow-y:auto}.experience .poster{min-height:700px}.poster .poster-headline{font-size:min(10vw,44px)}}
 @media(prefers-reduced-motion:reduce){.code-world *{animation:none!important}.poster .headline-plane{transform:none}.view-index *{transition:none!important}.orbit-glyph{opacity:.3}}
+/* Compile the same space as the poster. Only the visitor starts the beat. */
+.experience .round4-boot {isolation:isolate;user-select:none}
+.round4-boot .code-world {opacity:.82;background:radial-gradient(ellipse at 50% 50%,#130906 0%,transparent 68%)}
+.round4-boot .orbit-grid {top:32%;height:39%}
+.experience .round4-boot .boot-name {color:#fff8f0;text-shadow:var(--projection)}
+.experience .round4-boot .boot-clock,.experience .round4-boot .boot-log,.experience .round4-boot .boot-clock span{font-size:12px;color:#d2cdc4}
+.experience .round4-boot .boot-blocks,.experience .round4-boot .boot-ready {color:#ff8d62}
+.compile-label {position:absolute;top:calc(50% - 68px);left:50%;transform:translateX(-50%);font-size:12px;white-space:nowrap;color:#ff996e;letter-spacing:.065em}
+.signal-tear{position:fixed;inset:0;pointer-events:none;z-index:990;display:none;overflow:hidden}
+@keyframes tear-band{0%,100%{opacity:0;transform:translateX(-15%)}19%,56%{opacity:.94;transform:translateX(15%)}40%,67%{opacity:.5;transform:translateX(-11%)}85%{opacity:.32;transform:translateX(8%)}}
+@keyframes sync-loss{0%,100%{transform:none}22%,62%{transform:translate(3vw,-2px) skewX(12deg)}39%,79%{transform:translate(-4vw,3px) skewX(-6deg)}}
+@keyframes resolve-part{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:no-preference){
+ .experience[data-entering=true]:not([data-entered=true]) .signal-tear{display:block}
+ .signal-tear i{position:absolute;width:120%;left:-10%;top:27%;height:2%;background:linear-gradient(90deg,#ff4d1c 3%,#f7eee6 21%,transparent 22% 33%,#d6f9ff 33% 56%,#fff1de 58% 82%,transparent 82%);animation:tear-band .23s steps(6) both}
+ .signal-tear i:nth-child(2){top:45%;height:5%;animation-delay:26ms;scale:-1 1}
+ .signal-tear i:nth-child(3){top:52%;height:1%;animation-delay:7ms}
+ .signal-tear i:nth-child(4){top:56%;height:7%;animation-delay:48ms;scale:-1 1}
+ .signal-tear i:nth-child(5){top:79%;height:.6%;animation-delay:41ms}
+ .experience .round4-boot.closing .boot-name span{animation:sync-loss .24s steps(5) both}
+ .experience .round4-boot.closing{transition:opacity .24s ease-in,visibility 0s .24s}
+ .experience[data-route="/"][data-entering=true]:not([data-entered=true]) .poster>:is(.identity,.scene-label,.home-code,.intro,.view-index,.breathe-control){animation:resolve-part .36s var(--ease) both!important;animation-delay:var(--part,.42s)!important}
+ .poster .scene-label{--part:.55s}.poster .intro{--part:.64s}.poster .home-code{--part:.70s}.poster .view-index{--part:.78s}.poster .breathe-control{--part:.86s}
+ .experience[data-route="/"][data-entering=true]:not([data-entered=true]) .site-ui .chrome{animation-delay:.41s!important}
+}
+@media(max-width:767px){.experience .round4-boot .boot-clock,.experience .round4-boot .boot-log,.experience .round4-boot .boot-clock span{font-size:10px}.round4-boot .orbit-code{left:15%;top:25%}.round4-boot .orbit-code code{display:block}.round4-boot .orbit-vector{top:69%}}
+@media(max-height:650px){.experience .round4-boot .boot-log{display:none}}

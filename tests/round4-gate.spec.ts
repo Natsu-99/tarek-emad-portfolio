@@ -8,12 +8,11 @@ async function enter(page: import("@playwright/test").Page, path = "/") {
   await expect(page.getByRole("button", { name: "ENTER", exact: true })).toBeEnabled();
   await page.keyboard.press("Enter");
   await expect(page.getByTestId("boot")).toHaveCount(0);
-  expect(await music(page).evaluate(element => (element as HTMLAudioElement).paused)).toBe(true);
-  await page.getByRole("button", {name: "SOUND / OFF"}).click();
+
   await expect.poll(() => music(page).evaluate(element => !(element as HTMLAudioElement).paused)).toBe(true);
 }
 
-test("the black gate keeps one compact progress bar and reference-scale type", async ({ page }) => {
+test("the glowing compile gate stays ready until a deliberate Enter", async ({ page }) => {
   await page.goto("/", { waitUntil: "domcontentloaded" });
   const gate = page.getByTestId("boot");
   await expect(gate).toBeVisible();
@@ -31,18 +30,19 @@ test("the black gate keeps one compact progress bar and reference-scale type", a
   expect(geometry.name.width).toBeGreaterThan(230);
   expect(geometry.name.width).toBeLessThan(280);
   expect(geometry.name.size).toBe("44px");
-  expect(geometry.name.glow).toBe("none");
+  expect(geometry.name.glow).not.toBe("none");
   expect(geometry.name.filter).toBe("none");
   expect(geometry.name.transform.startsWith("matrix(1, 0, 0, 1,")).toBe(true);
   expect(geometry.button).toEqual({ width: 208, size: "14px", rule: "1px" });
   expect(geometry.barWidth).toBe(150);
   expect(geometry.percentText).toBe(false);
   expect(await music(page).evaluate(element => (element as HTMLAudioElement).paused)).toBe(true);
-  await expect(gate).toHaveCount(0, {timeout: 1500});
-  await expect(page.locator(".sound-button")).toHaveAttribute("aria-pressed", "false");
+  await page.waitForTimeout(1200);
+  await expect(gate).toBeVisible();
+  await expect(gate.locator(".code-world")).toBeVisible();
 });
 
-test("ENTER followed by sound starts the real beat, navigation preserves it, and inner reloads stay ungated", async ({ page }) => {
+test("ENTER starts the real beat, navigation preserves it, and inner reloads stay ungated", async ({ page }) => {
   await enter(page);
   await expect(page.getByRole("button", { name: "SOUND / ON", exact: true })).toHaveAttribute("aria-pressed", "true");
   await expect.poll(() => music(page).evaluate(element => (element as HTMLAudioElement).currentTime)).toBeGreaterThan(0);
@@ -69,12 +69,13 @@ test("ENTER followed by sound starts the real beat, navigation preserves it, and
   await expect(page.getByRole("link", { name: "CC BY 4.0 LICENCE ↗", exact: true })).toHaveAttribute("href", "https://creativecommons.org/licenses/by/4.0/");
 });
 
-test("mobile reduced motion goes straight to a silent, accessible home", async ({ page }) => {
+test("mobile reduced motion skips the tear and keeps the music gesture", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/", { waitUntil: "domcontentloaded" });
+  await page.locator(".gate-enter").click();
   await expect(page.getByTestId("boot")).toHaveCount(0);
   await expect(page.locator("#main-content")).toBeFocused();
-  await expect(page.getByRole("button", { name: "SOUND / OFF", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "SOUND / ON", exact: true })).toBeVisible();
   await expect(page.getByRole("navigation")).toBeInViewport();
 });

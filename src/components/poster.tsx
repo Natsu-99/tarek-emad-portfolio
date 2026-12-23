@@ -18,11 +18,11 @@ export function Poster() {
       if (reducedMotion()) return;
       const start = () => lines.forEach((el, i) => {
           const text = el.textContent ?? "";
-          const tween = gsap.fromTo(el, { y: 20, opacity: 0 }, { delay: .117 * i, y: 0, opacity: 1, duration: .42, ease: "expo.out", clearProps: "transform,opacity", onStart: () => { cleanup.push(decode(el, text, 380)); } });
+          const tween = gsap.fromTo(el, { y: 20, opacity: 0 }, { delay: .105 * i, y: 0, opacity: 1, duration: .42, ease: "expo.out", clearProps: "transform,opacity", onStart: () => { cleanup.push(decode(el, text, 380)); } });
           cleanup.push(() => tween.kill());
         });
       if (window.location.pathname === "/") {
-        const timer = setTimeout(start, 120);
+        const timer = setTimeout(start, 280);
         cleanup.push(() => clearTimeout(timer));
       } else start();
     };

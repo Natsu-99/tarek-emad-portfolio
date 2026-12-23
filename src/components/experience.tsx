@@ -189,7 +189,7 @@ export function Experience({ children }: { children: React.ReactNode }) {
     const reveal = () => {
       el.dataset.entering = "true";
       clearTimeout(entryTimer);
-      entryTimer = setTimeout(() => { el.dataset.entered = "true"; }, 720);
+      entryTimer = setTimeout(() => { el.dataset.entered = "true"; }, 1450);
     };
     window.addEventListener("portfolio:enter", reveal);
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -243,6 +243,7 @@ export function Experience({ children }: { children: React.ReactNode }) {
       <main ref={page} id="main-content" tabIndex={-1} className="route-content">{pathname.startsWith("/work") && <div className="shared-role mono">{ROLE_LINE}</div>}{children}</main>
       <footer className="chrome bottom-chrome mono"><div className="quarter-grid"><a href={site.instagram} target="_blank" rel="noopener noreferrer" className="footer-link"><span>INSTAGRAM</span><span aria-hidden="true">↗</span></a><a href={site.subsc} target="_blank" rel="noopener noreferrer" className="footer-link"><span>SUBSC.TECH</span><span aria-hidden="true">↗</span></a><button className="footer-link privacy-link" onClick={() => { dialog.current?.showModal(); setCursorHost(dialog.current); window.dispatchEvent(new Event("portfolio:route")); }}><span>PRIVACY</span></button><span className="footer-coordinate"><span className="status-dot" />CAIRO, EG</span></div><div className="edge-credit mono">© 2026 {site.name} — CAIRO</div></footer><Sound visible={!booting} />
     </div>
+    <div aria-hidden="true" className="signal-tear">{[0,1,2,3,4].map(n => <i key={n} />)}</div>
     <Cursor host={cursorHost} />{booting && <Boot complete={finishBoot} />}
     <dialog ref={dialog} onClose={() => { setCursorHost(null); window.dispatchEvent(new Event("portfolio:route")); }} className="privacy-dialog" aria-labelledby="privacy-title" onClick={e => { if (e.target === dialog.current) dialog.current.close(); }}><div className="privacy-inner"><div className="mono" id="privacy-title">PRIVACY / THIS PREVIEW</div><h2>Just you.<br />And the work.</h2><p>The portfolio uses no analytics or contact forms. Fonts and work media are served locally. Hosting is provided by Vercel; protected previews may use a hosting access cookie.</p><p>External links open Instagram and SUBSC.TECH, which have their own privacy policies.</p><button className="mono" onClick={() => dialog.current?.close()}>[ ESC ] CLOSE</button></div></dialog>
   </div>;

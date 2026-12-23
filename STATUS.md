@@ -67,3 +67,5 @@ A3 · Increased chrome contrast and type, removed navigation scramble and the de
 A hosted review · Vercel desktop and Render 390×844 Home recorded; both returned 200, hold selected zero text. Offset the phone tab, corrected the INK reference number and use document navigation on 404 after the Vercel check remained on /missing at 800 ms. Added a destination assertion.
 
 Owner correction · Home now has one Work action and rotating discipline tags. Removed the featured strip, project links and associated assets from the Home component.
+
+Owner correction · First Home visit now waits for ENTER with a glowing name, code editor and skippable compile sequence. Enter starts the original credited Chillin Hard loop in the activation stack, tears the frame for 270 ms and staggers Home features. Inner pages stay direct. Reduced motion bypasses the tear, not the activation. Updated the audio and gate regressions.

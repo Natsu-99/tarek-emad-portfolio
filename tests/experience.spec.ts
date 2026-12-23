@@ -4,17 +4,20 @@ import AxeBuilder from "@axe-core/playwright";
 async function enterIfNeeded(page: Page) {
   const gate = page.getByTestId("boot");
   await expect(page.locator(".experience")).toHaveAttribute("data-transitioning", "false");
+  if (await gate.count()) await page.locator(".gate-enter").click();
   await expect(gate).toHaveCount(0);
 }
 
-test("the silent intro is immediately skippable and stays dismissed across tabs", async ({ page, context }) => {
+test("the animated intro is immediately skippable and stays dismissed across tabs", async ({ page, context }) => {
   await page.goto("/", { waitUntil: "domcontentloaded" });
   const gate = page.getByTestId("boot"), enter = page.locator(".gate-enter");
   await expect(enter).toBeEnabled();
   await expect(enter).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(enter).toBeFocused();
-  await page.keyboard.press("Escape");
+  await page.waitForTimeout(1300);
+  await expect(gate).toBeVisible();
+  await page.keyboard.press("Enter");
   await expect(gate).toHaveCount(0);
   await expect(page.locator("#main-content")).toBeFocused();
   expect(await page.evaluate(() => sessionStorage.getItem("tarek:entered"))).toBe("1");
@@ -46,7 +49,6 @@ test("canvas, audio and coding cursor persist across routes", async ({ page }) =
   await enterIfNeeded(page);
   await expect(page.locator(".headline-line").nth(2)).toHaveText("JUST SHINES.");
   const canvas = await page.getByTestId("particle-stage").elementHandle();
-  await page.locator(".sound-button").click();
   const sound = page.getByRole("button", { name: "SOUND / ON", exact: true });
   await expect(sound).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("audio")).toHaveCount(1);
@@ -144,13 +146,9 @@ test("reduced motion resolves text, holds a static world, and disables idle diss
 
 test("gate, keyboard navigation and privacy dialog pass accessibility scans", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  // Keep the server-rendered intro on screen without freezing Axe timers.
-  await page.route("**/_next/static/**/*.js*", route => route.abort());
-  await page.goto("/", {waitUntil:"domcontentloaded"});
+  await page.goto("/",{waitUntil:"domcontentloaded"});
   await expect(page.locator(".gate-enter")).toBeEnabled();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-  await page.unrouteAll();
-  await page.reload({waitUntil: "domcontentloaded"});
   await enterIfNeeded(page);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await page.getByRole("button", { name: "PRIVACY" }).focus();

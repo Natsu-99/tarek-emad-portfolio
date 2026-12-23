@@ -24,6 +24,7 @@ async function open(page: Page, route: string) {
   await page.goto(route, { waitUntil: "domcontentloaded" });
   const gate = page.getByTestId("boot");
   await expect(page.locator(".experience")).toHaveAttribute("data-transitioning", "false");
+  if (route === "/") await page.locator(".gate-enter").click();
   await expect(gate).toHaveCount(0);
 }
 

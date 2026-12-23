@@ -1,14 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { CodeWorld } from "./code-world";
 import { site, soundtrack } from "@/lib/config";
 import { decode, reducedMotion } from "@/lib/motion";
 
 const bootLines = [
   "starting TAREK_EMAD.world()",
-  "[ OK ] reading preferences",
-  "[ OK ] loading work, light & low frequencies",
-  "[ OK ] system ready. imagination online.",
+  "[ OK ] compiling studio.tsx",
+  "[ OK ] linking type, light & sound",
+  "[ OK ] ready. imagination online.",
 ] as const;
 const glyphs = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789<>/[]_";
 const timeLabels = ["TIME IN THE MAKING", "A LITTLE AHEAD OF THE IDEA", "GOOD THINGS TAKE THEIR TIME"];
@@ -56,9 +57,10 @@ export function Boot({ complete }: { complete: () => void }) {
     try { sessionStorage.setItem("tarek:entered", "1"); } catch {}
     try { localStorage.setItem("tarek:entered", "1"); } catch {}
     window.dispatchEvent(new Event("portfolio:enter"));
+    window.dispatchEvent(new Event("portfolio:start-sound"));
     window.dispatchEvent(new Event("portfolio:entry-bloom"));
     setClosing(true);
-    closeTimer.current = setTimeout(complete, reducedMotion() ? 0 : 170);
+    closeTimer.current = setTimeout(complete, reducedMotion() ? 0 : 270);
   }, [complete]);
   useLayoutEffect(() => { enter.current?.focus({ preventScroll: true }); }, []);
   useEffect(() => {
@@ -89,14 +91,15 @@ export function Boot({ complete }: { complete: () => void }) {
       else if (active) { setReady(true); panel.current?.setAttribute("data-ready", "true"); }
     };
     frame = requestAnimationFrame(tick);
-    const auto = setTimeout(open, minimal ? 30 : Math.max(50, 960 - (performance.now() - started)));
-    return () => { active = false; cancelAnimationFrame(frame); clearTimeout(auto); clearTimeout(closeTimer.current); };
+    return () => { active = false; cancelAnimationFrame(frame); clearTimeout(closeTimer.current); };
   }, [open]);
   const trapFocus = (event: React.KeyboardEvent) => {
     if (event.key === "Tab") { event.preventDefault(); enter.current?.focus({ preventScroll: true }); }
-    if (event.key === "Escape") open();
+    if (event.key === "Enter") { event.preventDefault(); open(); }
   };
   return <div ref={panel} tabIndex={-1} className={"boot round4-boot" + (closing ? " closing" : "")} data-testid="boot" data-ready={ready} data-closing={closing} data-progress="0" onKeyDown={trapFocus} role="dialog" aria-modal="true" aria-labelledby="gate-name" aria-describedby="gate-description">
+    <CodeWorld scene={0} />
+    <div aria-hidden="true" className="compile-label mono">&lt;/&gt; STUDIO.TSX　/　{ready ? "COMPILED" : "COMPILING"}</div>
     <Clock />
     <h1 id="gate-name" className="boot-name" aria-label={site.name}><span ref={name} aria-hidden="true">{site.name}</span></h1>
     <div className="boot-log mono">
@@ -104,8 +107,8 @@ export function Boot({ complete }: { complete: () => void }) {
       <div className="boot-progress" role="progressbar" aria-label="Loading the portfolio" aria-valuemin={0} aria-valuemax={100} aria-valuenow={0}><span ref={bar} className="boot-blocks">{"░".repeat(20)}</span></div>
       <div className="boot-ready" aria-hidden="true"><span ref={readyLine} /></div>
     </div>
-    <div className="gate-action"><span id="gate-description" className="mono gate-headphones">SOUND OFF / SKIP INTRO</span><button ref={enter} className="gate-enter mono" disabled={closing} onClick={open} data-cursor="ENTER"><span>ENTER</span><span aria-hidden="true" className="enter-arrow">↗</span></button></div>
-    <span className="sr-only" role="status">{ready ? "Opening portfolio." : "Loading the portfolio."}</span>
+    <div className="gate-action"><span id="gate-description" className="mono gate-headphones">ENTER WITH SOUND</span><button ref={enter} className="gate-enter mono" disabled={closing} onClick={open} data-cursor="ENTER"><span>ENTER</span><span aria-hidden="true" className="enter-arrow">↗</span></button></div>
+    <span className="sr-only" role="status">{ready ? "Press Enter to start the portfolio and music." : "Loading the portfolio."}</span>
   </div>;
 }
 
@@ -131,6 +134,8 @@ export function Sound({ visible }: { visible: boolean }) {
       media.volume = soundtrack.volume;
       void media.play().catch((error: DOMException) => { if (error.name !== "AbortError") { setFailed(true); setPlaying(false); } });
     };
+    const entered = () => { wanted.current = true; sync(); };
+    window.addEventListener("portfolio:start-sound", entered);
     const mediaChange = (event: Event) => {
       if (!(event.target instanceof HTMLVideoElement)) return;
       film.current = [...document.querySelectorAll("video")].some(video => !video.paused && !video.ended);
@@ -141,7 +146,7 @@ export function Sound({ visible }: { visible: boolean }) {
     window.addEventListener("portfolio:film-start", filmStarting); window.addEventListener("portfolio:film-failed", route);
     window.addEventListener("portfolio:route", route);
     document.addEventListener("play", mediaChange, true); document.addEventListener("pause", mediaChange, true); document.addEventListener("ended", mediaChange, true); document.addEventListener("visibilitychange", sync);
-    return () => { window.removeEventListener("portfolio:film-start", filmStarting); window.removeEventListener("portfolio:film-failed", route); window.removeEventListener("portfolio:route", route); document.removeEventListener("play", mediaChange, true); document.removeEventListener("pause", mediaChange, true); document.removeEventListener("ended", mediaChange, true); document.removeEventListener("visibilitychange", sync); };
+    return () => { window.removeEventListener("portfolio:start-sound", entered); window.removeEventListener("portfolio:film-start", filmStarting); window.removeEventListener("portfolio:film-failed", route); window.removeEventListener("portfolio:route", route); document.removeEventListener("play", mediaChange, true); document.removeEventListener("pause", mediaChange, true); document.removeEventListener("ended", mediaChange, true); document.removeEventListener("visibilitychange", sync); };
   }, []);
   const toggle = () => {
     const media = audio.current; if (!media) return;
@@ -150,7 +155,7 @@ export function Sound({ visible }: { visible: boolean }) {
     try { sessionStorage.setItem("tarek:sound", wanted.current ? "on" : "off"); } catch { /* Optional preference. */ }
   };
   return <div className="sound-control quiet round3-sound" hidden={!visible} data-sound={playing ? "on" : "off"}>
-    <audio id="portfolio-soundtrack" ref={audio} src={soundtrack.src ?? undefined} loop preload="none" onPlay={() => { setPlaying(true); setFailed(false); }} onPause={() => setPlaying(false)} onError={() => { setFailed(true); setPlaying(false); }} />
+    <audio id="portfolio-soundtrack" ref={audio} src={soundtrack.src ?? undefined} loop preload={visible ? "none" : "auto"} onPlay={() => { setPlaying(true); setFailed(false); }} onPause={() => setPlaying(false)} onError={() => { setFailed(true); setPlaying(false); }} />
     <button onClick={toggle} className="sound-button mono" aria-pressed={playing} aria-label={"SOUND / " + (playing ? "ON" : "OFF")} data-cursor={playing ? "MUTE" : "PLAY"}><span className="waveform" aria-hidden="true"><i /><i /><i /><i /><i /></span><span>SOUND / {playing ? "ON" : "OFF"}</span></button>
     <button className="sound-info mono" onClick={() => setNote(value => !value)} aria-expanded={note} aria-controls="sound-credit" aria-label="Music credits and licence">i</button>
     {note && <div id="sound-credit" className="sound-note mono"><span className="sound-credit-heading">THE LOW FREQUENCIES</span><strong>CHILLIN HARD</strong><span>KEVIN MACLEOD / INCOMPETECH</span><p>HIP-HOP · 80 BPM<br />45-SECOND EDIT / ONE-BAR CROSSFADE<br />{Math.round(soundtrack.volume * 100)}% VOLUME · PAUSES FOR FILMS</p><a href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1600028" target="_blank" rel="noopener noreferrer">SOURCE ↗</a><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0 LICENCE ↗</a><a href="/audio/LICENCE.txt" target="_blank" rel="noopener noreferrer">FULL CREDIT & EDIT DETAILS ↗</a>{filmPaused && <p role="status">MUSIC PAUSED WHILE YOUR FILM PLAYS.</p>}{failed && <p role="status">AUDIO COULD NOT START. TAP SOUND TO RETRY.</p>}<button className="sound-note-close" onClick={() => setNote(false)}>[ CLOSE ]</button></div>}

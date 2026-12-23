@@ -4,17 +4,19 @@ const music = (page: Page) => page.locator("#portfolio-soundtrack");
 
 async function enter(page: Page, route = "/") {
   await page.goto(route, { waitUntil: "domcontentloaded" });
+  await page.locator(".gate-enter").click();
   await expect(page.getByTestId("boot")).toHaveCount(0);
-  await page.locator(".sound-button").click();
   await expect.poll(() => music(page).evaluate(element => { const media = element as HTMLAudioElement; return !media.paused && media.currentTime > 0 && media.readyState >= 2; })).toBe(true);
 }
 
-test("the optional sound control unlocks a real, credited, gapless hip-hop loop", async ({ page }) => {
+test("the explicit Enter gesture unlocks a real, credited, gapless hip-hop loop", async ({ page }) => {
   await page.goto("/", { waitUntil: "domcontentloaded" });
   const gate = page.getByTestId("boot");
-  await expect(gate).toHaveCount(0);
+  await expect(gate).toBeVisible();
+  await expect(page.locator(".boot-ready")).toHaveText("[ OK ] READY");
   expect(await music(page).evaluate(element => (element as HTMLAudioElement).paused)).toBe(true);
-  await page.getByRole("button", {name: "SOUND / OFF"}).click();
+  await page.keyboard.press("Enter");
+  await expect(gate).toHaveCount(0);
   await expect(page.getByRole("button", { name: "SOUND / ON", exact: true })).toHaveAttribute("aria-pressed", "true");
   await expect.poll(() => music(page).evaluate(element => (element as HTMLAudioElement).currentTime)).toBeGreaterThan(0);
   const state = await music(page).evaluate(element => { const media = element as HTMLAudioElement; return { duration: media.duration, loop: media.loop, volume: media.volume, error: media.error?.code ?? null, src: media.currentSrc }; });
