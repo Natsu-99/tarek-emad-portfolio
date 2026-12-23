@@ -1,0 +1,6 @@
+/* The intro is never a loading barrier. */
+.experience .round4-boot .gate-action {visibility:visible;opacity:1;transform:translate(-50%,0);transition:none}
+.experience .round4-boot.closing {transition:opacity .17s ease-out,visibility 0s .17s}
+.experience .round4-boot .gate-enter {font-size:14px;color:#f6f2e9;border-color:#ff4d1c}
+.experience .round4-boot .gate-headphones {font-size:11px;color:#d0ccc5}
+@media (max-height:520px){.experience .round4-boot .gate-action {left:50%;right:auto;top:55%}.experience .round4-boot .boot-log{display:none}}

@@ -23,7 +23,6 @@ const realAssets = new Set(readdirSync(join(process.cwd(), "public", "portfolio"
 async function open(page: Page, route: string) {
   await page.goto(route, { waitUntil: "domcontentloaded" });
   const gate = page.getByTestId("boot");
-  if (route === "/") await page.locator(".gate-enter").click();
   await expect(page.locator(".experience")).toHaveAttribute("data-transitioning", "false");
   await expect(gate).toHaveCount(0);
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { site, soundtrack } from "@/lib/config";
 import { decode, reducedMotion } from "@/lib/motion";
 
@@ -49,12 +49,20 @@ export function Boot({ complete }: { complete: () => void }) {
   const panel = useRef<HTMLDivElement>(null), name = useRef<HTMLSpanElement>(null), bar = useRef<HTMLSpanElement>(null), enter = useRef<HTMLButtonElement>(null), readyLine = useRef<HTMLSpanElement>(null);
   const lines = useRef<(HTMLSpanElement | null)[]>([]);
   const [ready, setReady] = useState(false), [closing, setClosing] = useState(false);
-  const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined), bloomTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined), opening = useRef(false);
-  useLayoutEffect(() => {
-    panel.current?.focus({ preventScroll: true });
-  }, []);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined), opening = useRef(false);
+  const open = useCallback(() => {
+    if (opening.current) return;
+    opening.current = true;
+    try { sessionStorage.setItem("tarek:entered", "1"); } catch {}
+    try { localStorage.setItem("tarek:entered", "1"); } catch {}
+    window.dispatchEvent(new Event("portfolio:enter"));
+    window.dispatchEvent(new Event("portfolio:entry-bloom"));
+    setClosing(true);
+    closeTimer.current = setTimeout(complete, reducedMotion() ? 0 : 170);
+  }, [complete]);
+  useLayoutEffect(() => { enter.current?.focus({ preventScroll: true }); }, []);
   useEffect(() => {
-    const minimal = reducedMotion(), duration = minimal ? 80 : 1540;
+    const minimal = reducedMotion(), duration = minimal ? 1 : 680;
     const total = bootLines.reduce((sum, text) => sum + text.length + 7, 0);
     let frame = 0, active = true, lastGlyph = -100;
     // The gate is already visible in the server HTML. Count that time toward
@@ -81,30 +89,12 @@ export function Boot({ complete }: { complete: () => void }) {
       else if (active) { setReady(true); panel.current?.setAttribute("data-ready", "true"); }
     };
     frame = requestAnimationFrame(tick);
-    return () => { active = false; cancelAnimationFrame(frame); clearTimeout(closeTimer.current); clearTimeout(bloomTimer.current); };
-  }, []);
-  useEffect(() => { if (ready) enter.current?.focus({ preventScroll: true }); }, [ready]);
+    const auto = setTimeout(open, minimal ? 30 : Math.max(50, 960 - (performance.now() - started)));
+    return () => { active = false; cancelAnimationFrame(frame); clearTimeout(auto); clearTimeout(closeTimer.current); };
+  }, [open]);
   const trapFocus = (event: React.KeyboardEvent) => {
-    if (event.key === "Tab") { event.preventDefault(); (ready ? enter.current : panel.current)?.focus({ preventScroll: true }); }
-  };
-  const open = () => {
-    if (!ready || opening.current) return;
-    opening.current = true;
-    try { sessionStorage.setItem("tarek:entered", "1"); } catch { /* Session persistence is optional. */ }
-    // Keep play() in this activation stack so ENTER reliably unlocks music.
-    window.dispatchEvent(new Event("portfolio:enter"));
-    if (reducedMotion()) {
-      window.dispatchEvent(new Event("portfolio:entry-bloom"));
-      setClosing(true); closeTimer.current = setTimeout(complete, 20);
-      return;
-    }
-    // Keep the void through the click, then let the gate dissolve before the
-    // particle rise. Sound still starts synchronously in the activation stack.
-    closeTimer.current = setTimeout(() => {
-      setClosing(true);
-      bloomTimer.current = setTimeout(() => window.dispatchEvent(new Event("portfolio:entry-bloom")), 264);
-      closeTimer.current = setTimeout(complete, 620);
-    }, 830);
+    if (event.key === "Tab") { event.preventDefault(); enter.current?.focus({ preventScroll: true }); }
+    if (event.key === "Escape") open();
   };
   return <div ref={panel} tabIndex={-1} className={"boot round4-boot" + (closing ? " closing" : "")} data-testid="boot" data-ready={ready} data-closing={closing} data-progress="0" onKeyDown={trapFocus} role="dialog" aria-modal="true" aria-labelledby="gate-name" aria-describedby="gate-description">
     <Clock />
@@ -114,8 +104,8 @@ export function Boot({ complete }: { complete: () => void }) {
       <div className="boot-progress" role="progressbar" aria-label="Loading the portfolio" aria-valuemin={0} aria-valuemax={100} aria-valuenow={0}><span ref={bar} className="boot-blocks">{"░".repeat(20)}</span></div>
       <div className="boot-ready" aria-hidden="true"><span ref={readyLine} /></div>
     </div>
-    <div className="gate-action"><span id="gate-description" className="mono gate-headphones">HEADPHONES RECOMMENDED</span><button ref={enter} className="gate-enter mono" disabled={!ready || closing} onClick={open} data-cursor="ENTER"><span>ENTER</span><span aria-hidden="true" className="enter-arrow">↗</span></button></div>
-    <span className="sr-only" role="status">{ready ? "System ready. Press Enter to start the portfolio and music." : "Loading the portfolio."}</span>
+    <div className="gate-action"><span id="gate-description" className="mono gate-headphones">SOUND OFF / SKIP INTRO</span><button ref={enter} className="gate-enter mono" disabled={closing} onClick={open} data-cursor="ENTER"><span>ENTER</span><span aria-hidden="true" className="enter-arrow">↗</span></button></div>
+    <span className="sr-only" role="status">{ready ? "Opening portfolio." : "Loading the portfolio."}</span>
   </div>;
 }
 
@@ -141,11 +131,6 @@ export function Sound({ visible }: { visible: boolean }) {
       media.volume = soundtrack.volume;
       void media.play().catch((error: DOMException) => { if (error.name !== "AbortError") { setFailed(true); setPlaying(false); } });
     };
-    const entered = () => {
-      wanted.current = true;
-      try { sessionStorage.setItem("tarek:sound", "on"); } catch { /* Optional preference. */ }
-      sync();
-    };
     const mediaChange = (event: Event) => {
       if (!(event.target instanceof HTMLVideoElement)) return;
       film.current = [...document.querySelectorAll("video")].some(video => !video.paused && !video.ended);
@@ -154,9 +139,9 @@ export function Sound({ visible }: { visible: boolean }) {
     const filmStarting = () => { film.current = true; setFilmPaused(true); sync(); };
     const route = () => { film.current = false; setFilmPaused(false); sync(); };
     window.addEventListener("portfolio:film-start", filmStarting); window.addEventListener("portfolio:film-failed", route);
-    window.addEventListener("portfolio:enter", entered); window.addEventListener("portfolio:route", route);
+    window.addEventListener("portfolio:route", route);
     document.addEventListener("play", mediaChange, true); document.addEventListener("pause", mediaChange, true); document.addEventListener("ended", mediaChange, true); document.addEventListener("visibilitychange", sync);
-    return () => { window.removeEventListener("portfolio:film-start", filmStarting); window.removeEventListener("portfolio:film-failed", route); window.removeEventListener("portfolio:enter", entered); window.removeEventListener("portfolio:route", route); document.removeEventListener("play", mediaChange, true); document.removeEventListener("pause", mediaChange, true); document.removeEventListener("ended", mediaChange, true); document.removeEventListener("visibilitychange", sync); };
+    return () => { window.removeEventListener("portfolio:film-start", filmStarting); window.removeEventListener("portfolio:film-failed", route); window.removeEventListener("portfolio:route", route); document.removeEventListener("play", mediaChange, true); document.removeEventListener("pause", mediaChange, true); document.removeEventListener("ended", mediaChange, true); document.removeEventListener("visibilitychange", sync); };
   }, []);
   const toggle = () => {
     const media = audio.current; if (!media) return;
@@ -165,7 +150,7 @@ export function Sound({ visible }: { visible: boolean }) {
     try { sessionStorage.setItem("tarek:sound", wanted.current ? "on" : "off"); } catch { /* Optional preference. */ }
   };
   return <div className="sound-control quiet round3-sound" hidden={!visible} data-sound={playing ? "on" : "off"}>
-    <audio id="portfolio-soundtrack" ref={audio} src={soundtrack.src ?? undefined} loop preload={visible ? "none" : "auto"} onPlay={() => { setPlaying(true); setFailed(false); }} onPause={() => setPlaying(false)} onError={() => { setFailed(true); setPlaying(false); }} />
+    <audio id="portfolio-soundtrack" ref={audio} src={soundtrack.src ?? undefined} loop preload="none" onPlay={() => { setPlaying(true); setFailed(false); }} onPause={() => setPlaying(false)} onError={() => { setFailed(true); setPlaying(false); }} />
     <button onClick={toggle} className="sound-button mono" aria-pressed={playing} aria-label={"SOUND / " + (playing ? "ON" : "OFF")} data-cursor={playing ? "MUTE" : "PLAY"}><span className="waveform" aria-hidden="true"><i /><i /><i /><i /><i /></span><span>SOUND / {playing ? "ON" : "OFF"}</span></button>
     <button className="sound-info mono" onClick={() => setNote(value => !value)} aria-expanded={note} aria-controls="sound-credit" aria-label="Music credits and licence">i</button>
     {note && <div id="sound-credit" className="sound-note mono"><span className="sound-credit-heading">THE LOW FREQUENCIES</span><strong>CHILLIN HARD</strong><span>KEVIN MACLEOD / INCOMPETECH</span><p>HIP-HOP · 80 BPM<br />45-SECOND EDIT / ONE-BAR CROSSFADE<br />{Math.round(soundtrack.volume * 100)}% VOLUME · PAUSES FOR FILMS</p><a href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1600028" target="_blank" rel="noopener noreferrer">SOURCE ↗</a><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0 LICENCE ↗</a><a href="/audio/LICENCE.txt" target="_blank" rel="noopener noreferrer">FULL CREDIT & EDIT DETAILS ↗</a>{filmPaused && <p role="status">MUSIC PAUSED WHILE YOUR FILM PLAYS.</p>}{failed && <p role="status">AUDIO COULD NOT START. TAP SOUND TO RETRY.</p>}<button className="sound-note-close" onClick={() => setNote(false)}>[ CLOSE ]</button></div>}

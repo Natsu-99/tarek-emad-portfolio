@@ -53,3 +53,7 @@ Hosted frame review — 34/34 Vercel tests passed at 670e402. Both recorded visi
 Media follow-up — A recorded 390 px Vercel visit stalled after Play despite an HTTP 206; the 320 px and desktop runs succeeded. Trigger browser buffering when approaching the film or choosing its rail action. Lightbox now reuses the decoded gallery frame during original-size loading. At f98a04a, 18/20 repeat entries were under 1 s across both hosts, with two TTFB outliers.
 
 Render first suite: 31/34. Home navigation and the social image each exceeded 40 s; ArrowLeft immediately after a chapter change exceeded 5 s. Bind keys during layout so there is no paint with the new heading before its shortcuts are active.
+
+## Level-up
+
+A1 · The first Home intro is interactive as soon as the client is ready and dismisses automatically. Enter or Escape skips it. A local flag suppresses repeat intros across tabs; arriving from inside the site also bypasses the gate. Music now starts only from Sound. Updated the gate and audio specifications to cover both paths. Baseline /missing → Work succeeded on both hosts; Render returned 503 for two initial phone visits. Hosted verification pending.

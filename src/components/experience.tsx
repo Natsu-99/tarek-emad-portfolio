@@ -161,7 +161,7 @@ export function Experience({ children }: { children: React.ReactNode }) {
   const pathname = usePathname(), router = useRouter();
   const root = useRef<HTMLDivElement>(null), page = useRef<HTMLElement>(null), dialog = useRef<HTMLDialogElement>(null);
   const returning = useSyncExternalStore(subscribeEntry, returningVisitor, firstVisit);
-  const [entered, setEntered] = useState(false), [idle, setIdle] = useState(false);
+  const [entered, setEntered] = useState(pathname !== "/"), [idle, setIdle] = useState(false);
   const booting = pathname === "/" && !returning && !entered;
   const [cursorHost, setCursorHost] = useState<HTMLElement | null>(null);
   const idleRef = useRef(false);
@@ -188,7 +188,7 @@ export function Experience({ children }: { children: React.ReactNode }) {
     const reveal = () => {
       el.dataset.entering = "true";
       clearTimeout(entryTimer);
-      entryTimer = setTimeout(() => { el.dataset.entered = "true"; }, 5200);
+      entryTimer = setTimeout(() => { el.dataset.entered = "true"; }, 720);
     };
     window.addEventListener("portfolio:enter", reveal);
     const motion = matchMedia("(prefers-reduced-motion: reduce)");

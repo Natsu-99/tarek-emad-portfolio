@@ -3,33 +3,29 @@ import AxeBuilder from "@axe-core/playwright";
 
 async function enterIfNeeded(page: Page) {
   const gate = page.getByTestId("boot");
-  await page.locator(".gate-enter").click();
+  await expect(page.locator(".experience")).toHaveAttribute("data-transitioning", "false");
   await expect(gate).toHaveCount(0);
 }
 
-test("manual gate holds for input, supports keyboard entry, and stays dismissed on reload", async ({ page }) => {
+test("the silent intro is immediately skippable and stays dismissed across tabs", async ({ page, context }) => {
   await page.goto("/", { waitUntil: "domcontentloaded" });
   const gate = page.getByTestId("boot"), enter = page.locator(".gate-enter");
   await expect(enter).toBeEnabled();
   await expect(enter).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(enter).toBeFocused();
-  await page.keyboard.press("Shift+Tab");
-  await expect(enter).toBeFocused();
-  await expect(gate).toContainText("HEADPHONES RECOMMENDED");
-  await expect(gate).toContainText("[ OK ] READY");
-  await page.waitForTimeout(2000);
-  await expect(gate).toBeVisible();
-  expect(await page.evaluate(() => sessionStorage.getItem("tarek:entered"))).toBeNull();
   await page.keyboard.press("Escape");
-  await expect(gate).toBeVisible();
-  await page.keyboard.press("Enter");
   await expect(gate).toHaveCount(0);
   await expect(page.locator("#main-content")).toBeFocused();
+  expect(await page.evaluate(() => sessionStorage.getItem("tarek:entered"))).toBe("1");
   await page.reload({ waitUntil: "domcontentloaded" });
   await expect(gate).toHaveCount(0);
   await expect(page.locator(".site-ui")).not.toHaveAttribute("inert");
   await expect(page.locator(".sound-button")).toHaveAttribute("aria-pressed", "false");
+  const again = await context.newPage();
+  await again.goto("/", { waitUntil: "domcontentloaded" });
+  await expect(again.getByTestId("boot")).toBeHidden();
+  await expect(again.locator(".site-ui")).not.toHaveAttribute("inert");
 });
 
 test("fresh inner documents open without a gate, inert content or autoplay", async ({ page }) => {
@@ -50,6 +46,7 @@ test("canvas, audio and coding cursor persist across routes", async ({ page }) =
   await enterIfNeeded(page);
   await expect(page.locator(".headline-line").nth(2)).toHaveText("JUST SHINES.");
   const canvas = await page.getByTestId("particle-stage").elementHandle();
+  await page.locator(".sound-button").click();
   const sound = page.getByRole("button", { name: "SOUND / ON", exact: true });
   await expect(sound).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("audio")).toHaveCount(1);
@@ -147,9 +144,12 @@ test("reduced motion resolves text, holds a static world, and disables idle diss
 
 test("gate, keyboard navigation and privacy dialog pass accessibility scans", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await page.clock.install({ time: new Date("2026-12-15T10:00:00Z") });
+  await page.clock.pauseAt(new Date("2026-12-15T10:00:01Z"));
+  await page.goto("/", {waitUntil:"domcontentloaded"});
   await expect(page.locator(".gate-enter")).toBeEnabled();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await page.clock.resume();
   await enterIfNeeded(page);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await page.getByRole("button", { name: "PRIVACY" }).focus();
