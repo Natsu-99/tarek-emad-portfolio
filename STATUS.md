@@ -85,3 +85,5 @@ SUBSC · Replaced the proposed 3D concept with six direct browser captures of su
 UI/UX Lab · Labelled the source as HOUSE OF HOR, 2025, rather than presenting another client or inventing Figma screens. Four stills plus a 306-frame edit of the supplied showroom walkthrough show filters, comparison, payment and concierge. Require all seven decoded preview images in regression.
 
 HOUSE OF HOR · Removed phone chrome from the walkthrough and stills. The existing 1,739-frame trim is retained (24 fps, 72.458 seconds, silent), recompressed for a 480 × 880 picture. Matched player dimensions to the source. Added a dedicated cover, poster, grid preview and four gallery views.
+
+Work · A deliberate push needs a new burst or renewed acceleration; ignore tail noise and cap each drag. Keep the ring, previews and labels aligned. Larger previews use the fashion film for VIREX. A 3+4 desktop grid, touch thumbnails, dark scrollbar and per-visit card/scroll memory replace the empty grid slot. Hosted stress checks follow.

@@ -27,7 +27,7 @@ export type Project = {
 export const projects: Project[] = [
   {
     slug: "virex", title: "VIREX", category: "FASHION DESIGN & FILM", place: "Cairo, Egypt", year: "2026", role: "Strategy, planning & collection design",
-    cover: portfolioAssets.virex.cover, video: portfolioAssets.virex.film, videoLabel: "STREET FILM", poster: "/portfolio/virex-poster.jpg", filmSeconds: 6.5,
+    cover: portfolioAssets.virex.cover, preview: "/portfolio/virex-poster.jpg", video: portfolioAssets.virex.film, videoLabel: "STREET FILM", poster: "/portfolio/virex-poster.jpg", filmSeconds: 6.5,
     statement: "Egyptian street calligraphy that left the screen, got printed on a shirt, painted on a café wall, and walked the night streets of Cairo.",
     story: "A full summer season with Egyptian streetwear label VIREX. The hero piece took a line of Egyptian street poetry — «كان هزار بسيط، كان حقد مدفون، ولكن العيون فضاحة» — and set it in bold Arabic calligraphy. It lived as a t-shirt, then as a mural in an old Cairo café («حكايات من الشارع»), then on bodies in the street at night. Around it: seniors tees, match-day tees, wide-leg sets. My role sits above the pieces: I set the brand's strategy and season plan, and I design the collections themselves — summer and winter.",
     table: [

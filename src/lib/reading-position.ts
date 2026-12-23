@@ -7,7 +7,7 @@ export function visitSlot() {
   return "tarek:position:" + location.pathname + ":" + key;
 }
 
-type Position = { top: number; open?: number[]; seconds?: number; grid?: boolean; phase?: number };
+type Position = { top: number; open?: number[]; seconds?: number; grid?: boolean; phase?: number; focus?: string };
 const positions = new Map<string, Position>();
 export function readPosition(key: string): Position | undefined {
   if (positions.has(key)) return positions.get(key);
