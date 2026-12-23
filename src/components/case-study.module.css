@@ -235,3 +235,7 @@
  .case .scroller [data-travel] .nextSection .nextProject{min-height:min(40cqh,240px);padding:18px}
  .case .scroller [data-travel] .nextTitle{margin-top:20px}
 }
+
+.case:is([data-project=house-of-hor],[data-project=ui-ux-lab]) .filmSection:not(:fullscreen) .videoFrame{aspect-ratio:6/11;height:auto;width:min(100%,max(96px,calc((var(--space) - 172px) * 6 / 11)));max-height:none}
+.case .filmSection:not(:fullscreen) .videoFrame:not(.portraitVideo){height:auto;width:min(100%,max(180px,calc((var(--space) - 172px) * 16 / 9)));max-height:none}
+.case .filmSection .videoFrame .screen video{object-fit:contain;object-position:center;width:100%;height:100%}

@@ -7,7 +7,7 @@ export const portfolioAssets = {
     gallery: ["/portfolio/09-virex-tshirt-flatlay.jpg", "/portfolio/03-ai-fashion-pyramids.jpg"],
   },
   purrfy: { identity: "/portfolio/06-purrfy-brand-identity.jpg" },
-  houseOfHor: { logo: "/portfolio/14-hor-logo.jpg", film: "/portfolio/11-hor-website-walkthrough-web.mp4?v=fbc71cfb" },
+  houseOfHor: { logo: "/portfolio/14-hor-logo.jpg", film: "/portfolio/hor-showroom.mp4" },
   lucir: { logo: "/portfolio/13-lucir-logo.jpg", process: "/portfolio/12-lucir-website-build-web.mp4" },
   ink: [
     "/portfolio/01-illustration-hands-face.jpg", "/portfolio/02-illustration-girl-doodles.jpg",

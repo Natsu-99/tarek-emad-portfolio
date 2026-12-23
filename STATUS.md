@@ -83,3 +83,5 @@ Camera · Wheel, keyboard and touch drive the same rightward camera. Content tal
 SUBSC · Replaced the proposed 3D concept with six direct browser captures of subsc.tech, an unbroken 13-second store walkthrough, a matching poster and a live site link. No invented product imagery. Film served separately from Git.
 
 UI/UX Lab · Labelled the source as HOUSE OF HOR, 2025, rather than presenting another client or inventing Figma screens. Four stills plus a 306-frame edit of the supplied showroom walkthrough show filters, comparison, payment and concierge. Require all seven decoded preview images in regression.
+
+HOUSE OF HOR · Removed phone chrome from the walkthrough and stills. The existing 1,739-frame trim is retained (24 fps, 72.458 seconds, silent), recompressed for a 480 × 880 picture. Matched player dimensions to the source. Added a dedicated cover, poster, grid preview and four gallery views.

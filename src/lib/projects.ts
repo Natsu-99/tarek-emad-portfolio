@@ -8,6 +8,7 @@ export type Project = {
   year: string;
   role: string;
   cover?: string;
+  preview?: string;
   video?: string;
   videoLabel?: string;
   poster?: string;
@@ -73,10 +74,16 @@ export const projects: Project[] = [
   },
   {
     slug: "house-of-hor", title: "HOUSE OF HOR", category: "WEB DESIGN", place: "Egypt", year: "2025", role: "Design & build",
-    cover: "/portfolio/hor-poster.jpg", poster: "/portfolio/hor-poster.jpg", filmSeconds: 1739 / 24, coverMode: "contain", video: portfolioAssets.houseOfHor.film, videoLabel: "WEBSITE WALKTHROUGH", portraitVideo: true,
+    cover: "/portfolio/hor-headlamp.jpg", preview: "/portfolio/hor-sedan.jpg", poster: "/portfolio/hor-showroom.jpg", filmSeconds: 1739 / 24, coverMode: "contain", video: portfolioAssets.houseOfHor.film, videoLabel: "WEBSITE WALKTHROUGH", portraitVideo: true,
     statement: "Luxury cars, Egyptian soul: a dark, gold-trimmed digital showroom under the eye of Horus.",
     story: "House of HOR is an Egyptian luxury car brand. The site pairs deep green and gold with the Horus falcon mark — a showroom that feels like a private salon, not a listings page.",
-    table: [{ label: "TYPE", value: "Web design" }, { label: "PLACE", value: "Egypt" }, { label: "YEAR", value: "2025" }, { label: "ROLE", value: "Design & build" }], gallery: [],
+    table: [{ label: "TYPE", value: "Web design" }, { label: "PLACE", value: "Egypt" }, { label: "YEAR", value: "2025" }, { label: "ROLE", value: "Design & build" }],
+    gallery: [
+      { src: "/portfolio/hor-drive.jpg", alt: "Showroom hero with a book-a-drive action above the car grille" },
+      { src: "/portfolio/hor-sedan.jpg", alt: "Headlights of a sedan on a green city street" },
+      { src: "/portfolio/hor-maybach.jpg", alt: "Maybach S 680 model overview and specifications in the mobile showroom" },
+      { src: "/portfolio/hor-gallery.jpg", alt: "G 63 headlamp close-up and row of selectable detail views" },
+    ],
   },
   {
     slug: "lucir", title: "LUCÍR", category: "FASHION WEB DESIGN", place: "Cairo", year: "2025", role: "Design & build",

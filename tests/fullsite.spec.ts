@@ -8,7 +8,7 @@ const projectCases = [
   { slug: "ai-creation", title: "AI CREATION", statement: "AI-directed fashion", video: false, gallery: true },
   { slug: "purrfy", title: "PURRFY", statement: "A cookie brand built like a character", video: false, gallery: true },
   { slug: "subsc", title: "SUBSC", statement: "One storefront, two reading directions", video: true, gallery: true },
-  { slug: "house-of-hor", title: "HOUSE OF HOR", statement: "Luxury cars, Egyptian soul", video: true, gallery: false },
+  { slug: "house-of-hor", title: "HOUSE OF HOR", statement: "Luxury cars, Egyptian soul", video: true, gallery: true },
   { slug: "lucir", title: "LUCÍR", statement: "An editorial fashion house online", video: true, gallery: false },
   { slug: "ink-posters", title: "INK & POSTERS", statement: "Ten ink pieces, one hand", video: false, gallery: true },
   { slug: "ui-ux-lab", title: "UI/UX LAB", statement: "UI/UX studies from HOUSE OF HOR", video: true, gallery: true },
