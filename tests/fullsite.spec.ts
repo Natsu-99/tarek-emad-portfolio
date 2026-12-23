@@ -161,10 +161,11 @@ test("VIREX film waits for a click, loads real metadata, and plays", async ({ pa
   await page.emulateMedia({ reducedMotion: "reduce" });
   await open(page, "/work/virex");
   const video = page.locator("video");
-  await expect(video).toHaveAttribute("preload", "metadata");
+  await expect(video).toHaveAttribute("preload", /^(metadata|auto)$/);
   await expect(video).not.toHaveAttribute("controls");
   expect(await video.evaluate(element => (element as HTMLVideoElement).paused)).toBe(true);
   await page.getByRole("button", { name: /03 \/ FILM/ }).click();
+  await expect(video).toHaveAttribute("preload", "auto");
   await page.getByRole("button", { name: "Play film", exact: true }).click();
   await expect.poll(async () => video.evaluate(element => {
     const media = element as HTMLVideoElement;

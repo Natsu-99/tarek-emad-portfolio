@@ -58,8 +58,18 @@ export function CaseStudy({ project, still, filmStill, thumbs }: { project: Proj
     };
     const events = ["loadedmetadata", "durationchange", "volumechange", "timeupdate", "play", "pause", "ended", "seeked"];
     events.forEach(event => video.addEventListener(event, update));
+    // Keep downloads out of the cover's critical path. Once the visitor is
+    // reading the overview, let the browser fetch the upcoming film's frames.
+    const nearby = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) {
+        video.preload = "auto";
+        nearby.disconnect();
+      }
+    }, { root: scroller.current, rootMargin: "0px 0px 80%" });
+    nearby.observe(video);
     const firstFrame = requestAnimationFrame(update);
     return () => {
+      nearby.disconnect();
       cancelAnimationFrame(firstFrame);
       events.forEach(event => video.removeEventListener(event, update));
       video.pause(); video.remove(); film.current = null;
@@ -141,6 +151,7 @@ export function CaseStudy({ project, still, filmStill, thumbs }: { project: Proj
   const jump = (section: string) => {
     const target = root.current?.querySelector<HTMLElement>(`[data-section="${section}"]`);
     if (!target || !scroller.current) return;
+    if (section === "film" && film.current) film.current.preload = "auto";
     scroller.current.scrollTo({ top: target.offsetTop, behavior: reducedMotion() ? "instant" : "smooth" });
   };
   const play = async () => {

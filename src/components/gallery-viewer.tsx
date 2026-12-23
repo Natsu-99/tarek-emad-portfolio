@@ -7,11 +7,13 @@ import styles from "./case-study.module.css";
 
 export function GalleryViewer({ project, thumbs }: { project: Project; thumbs: Record<string, string> }) {
   const items = project.gallery;
+  const grid = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const viewer = useRef<HTMLDivElement>(null);
   const start = useRef<{ x: number; y: number } | null>(null);
   const [index, setIndex] = useState<number | null>(null);
   const [zoom, setZoom] = useState(false);
+  const [frames, setFrames] = useState<Record<string, string>>({});
   const item = index === null ? null : items[index];
   useLayoutEffect(() => {
     const el = viewer.current;
@@ -22,11 +24,17 @@ export function GalleryViewer({ project, thumbs }: { project: Project; thumbs: R
     setIndex(old => old === null ? null : (old + items.length + by) % items.length);
   };
   return <>
-    <div className={styles.galleryGrid}>
+    <div ref={grid} className={styles.galleryGrid}>
       {items.map((entry, i) => <figure data-gallery-reveal data-crop={entry.crop} key={i}
         className={[styles.galleryItem, i === 0 && styles.panoramic, entry.crop && styles[entry.crop]].filter(Boolean).join(" ")}>
         <button type="button" className={styles.galleryViewport} data-cursor="ZOOM" aria-label={"View " + (i+1) + ": " + entry.alt}
-          onClick={() => { setIndex(i); dialog.current?.showModal(); }}>
+          onClick={() => {
+            const loaded: Record<string, string> = {};
+            grid.current?.querySelectorAll("img").forEach((img, n) => {
+              if (img.naturalWidth && img.currentSrc) loaded[items[n].src] = img.currentSrc;
+            });
+            setFrames(loaded); setIndex(i); dialog.current?.showModal();
+          }}>
           <Image src={entry.src} alt={entry.alt} fill sizes={i === 0 || entry.crop === "muralDetail" ? "(max-width: 767px) 100vw, 85vw" : "(max-width: 767px) 100vw, 42vw"}
             className={styles.galleryImage} style={{ objectPosition: entry.position, backgroundImage: "url(" + thumbs[entry.src] + ")" }} />
           <span className={styles.expand} aria-hidden="true">↗</span>
@@ -52,7 +60,7 @@ export function GalleryViewer({ project, thumbs }: { project: Project; thumbs: R
           if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 1 : -1);
         }}>
         <button onClick={() => setZoom(!zoom)} aria-label={zoom ? "Fit image" : "Enlarge image"}>
-          <Image src={item.src} alt={item.alt} fill unoptimized loading="eager" style={{ backgroundImage: "url(" + thumbs[item.src] + ")" }} />
+          <Image src={item.src} alt={item.alt} fill unoptimized loading="eager" style={{ backgroundImage: "url(" + (frames[item.src] || thumbs[item.src]) + ")" }} />
         </button>
       </div>}
       <div className={styles.tools}>
