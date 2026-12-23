@@ -87,3 +87,5 @@ UI/UX Lab · Labelled the source as HOUSE OF HOR, 2025, rather than presenting a
 HOUSE OF HOR · Removed phone chrome from the walkthrough and stills. The existing 1,739-frame trim is retained (24 fps, 72.458 seconds, silent), recompressed for a 480 × 880 picture. Matched player dimensions to the source. Added a dedicated cover, poster, grid preview and four gallery views.
 
 Work · A deliberate push needs a new burst or renewed acceleration; ignore tail noise and cap each drag. Keep the ring, previews and labels aligned. Larger previews use the fashion film for VIREX. A 3+4 desktop grid, touch thumbnails, dark scrollbar and per-visit card/scroll memory replace the empty grid slot. Hosted stress checks follow.
+
+Contact · Put project choices under the headline with a scroll cue. Name, email, type, timing, budget and message compose a mailto draft, with a copyable fallback. No backend or fake submission. Kept direct copy, Instagram and privacy dialog.

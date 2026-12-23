@@ -81,7 +81,8 @@ function Cursor({ host }: { host: HTMLElement | null }) {
     window.addEventListener("portfolio:route", route); window.addEventListener("wheel", wheel, {passive:true});
     const over = (event: Event) => {
       const target = event.target instanceof Element ? event.target : null;
-      const reading = target?.closest("#about-scroll,#case-scroll") && !target.closest("a,button,input,video,summary");
+      const reading = target?.matches("[data-contact-field] input, [data-contact-field] textarea") ||
+        (target?.closest("#about-scroll,#case-scroll") && !target.closest("a,button,input,video,summary"));
       el.dataset.reading = String(!!reading);
       if (reading) { el.style.opacity = "0"; return; }
       const action = target?.closest<HTMLElement>("[data-cursor],a,button,label,input,video,summary,[role=region]");
@@ -260,6 +261,6 @@ export function Experience({ children }: { children: React.ReactNode }) {
     </div>
     <div aria-hidden="true" className="signal-tear">{[0,1,2,3,4].map(n => <i key={n} />)}</div>
     <Cursor host={cursorHost} />{booting && <Boot complete={finishBoot} />}
-    <dialog ref={dialog} onClose={() => { setCursorHost(null); window.dispatchEvent(new Event("portfolio:route")); }} className="privacy-dialog" aria-labelledby="privacy-title" onClick={e => { if (e.target === dialog.current) dialog.current.close(); }}><div className="privacy-inner"><div className="mono" id="privacy-title">PRIVACY / THIS PREVIEW</div><h2>Just you.<br />And the work.</h2><p>The portfolio uses no analytics or contact forms. Fonts and work media are served locally. Hosting is provided by Vercel; protected previews may use a hosting access cookie.</p><p>External links open Instagram and SUBSC.TECH, which have their own privacy policies.</p><button className="mono" onClick={() => dialog.current?.close()}>[ ESC ] CLOSE</button></div></dialog>
+    <dialog ref={dialog} onClose={() => { setCursorHost(null); window.dispatchEvent(new Event("portfolio:route")); }} className="privacy-dialog" aria-labelledby="privacy-title" onClick={e => { if (e.target === dialog.current) dialog.current.close(); }}><div className="privacy-inner"><div className="mono" id="privacy-title">PRIVACY / THIS SITE</div><h2>Just you.<br />And the work.</h2><p>This site uses no analytics. The contact form prepares a draft in your email app. The site does not store your message or send it to a server. You decide whether to send it.</p><p>External links open Instagram and SUBSC.TECH, which have their own privacy policies.</p><button className="mono" onClick={() => dialog.current?.close()}>[ ESC ] CLOSE</button></div></dialog>
   </div>;
 }

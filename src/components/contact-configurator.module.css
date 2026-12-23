@@ -1,91 +1,177 @@
-.contact { position: relative; height: 100svh; width: 100%; padding: 130px 7% 100px; overflow-x: hidden; overflow-y: auto; overscroll-behavior-y: contain; scroll-padding-top: 100px; background: rgba(5, 5, 5, .28); }
-.eyebrow { display: flex; justify-content: space-between; margin: 0 0 20px; font: 11px/1.6 var(--mono); letter-spacing: .08em; color: #aaa59b; }
-.roleLine { margin: 0 0 48px; color: #d6d0c5; font: 10px/1.7 var(--mono); letter-spacing: .045em; }
-.heading { margin: 0; font-size: clamp(70px, 6.8vw, 130px); font-weight: 600; line-height: .98; letter-spacing: -.055em; transform: perspective(1100px) rotateY(-5deg) rotateZ(-2deg); transform-origin: 20% center; text-shadow: 0 0 3px #f4f1eaaa, 0 0 24px #f4f1ea4d, 0 0 65px #f4f1ea33, 1px 0 #91b7d44d, -1px 0 #ff4d1c44; }
-.heading > span { display: block; width: max-content; }
-.heading > span:last-child { margin-left: 1.12em; }
-.lower { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 9%; margin-top: clamp(50px, 7vh, 85px); align-items: end; }
-.group { border: 0; padding: 0; margin: 0 0 34px; min-width: 0; }
-.group legend { padding: 0; margin-bottom: 15px; font: 11px/1.6 var(--mono); letter-spacing: .07em; color: #a7a39b; }
-.chips { display: flex; flex-wrap: wrap; gap: 9px; }
-.chip { position: relative; display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 9px 13px 9px 10px; border: 1px solid #f4f1ea42; color: #d1cdc4; font: 11px/1.5 var(--mono); letter-spacing: .025em; cursor: pointer; transition: color .35s var(--ease), border-color .35s var(--ease); }
-.chip input { position: absolute; inset: 0; z-index: 1; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
-.chipMark { color: #8d877e; font-size: 15px; transition: color .35s, transform .45s var(--ease); }
-.chip:hover, .chip[data-selected="true"] { border-color: #ff774e; color: #ff926f; }
-.chip:hover .chipMark, .chip[data-selected="true"] .chipMark { color: #ff774e; transform: rotate(45deg); }
-.chip:has(input:focus-visible) { outline: 1px solid #f4f1ea; outline-offset: 5px; }
-.brief { font: 10px/1.6 var(--mono); letter-spacing: .04em; color: #b7b0a5; margin-top: 2px; }
-.brief > span { font-size: 9px; color: #a49f94; }
-.brief p { margin: 7px 0 0; text-transform: uppercase; min-height: 18px; }
-.emailArea { align-self: end; padding-bottom: 3px; min-width: 0; }
-.primaryContact { display: block; width: fit-content; max-width: 100%; font-size: clamp(26px, 3.3vw, 60px); line-height: 1.03; font-weight: 500; letter-spacing: -.055em; transition: color .35s var(--ease); }
-.primaryContact > span { display: block; white-space: nowrap; }
-.primaryContact i { font-style: normal; font-size: .7em; display: inline-block; transition: transform .4s var(--ease); }
-.primaryContact small { display: block; margin-top: 20px; font: 10px/1.7 var(--mono); letter-spacing: .05em; color: #c9c0b3; }
-.primaryContact:hover, .primaryContact:focus-visible { color: #ff926f; }
-.primaryContact:hover i { transform: translate(3px, -3px); }
-.emailPreview { margin-top: 32px; padding-top: 18px; border-top: 1px solid #f4f1ea26; }
-.emailLabel { display: block; font: 8px/1.7 var(--mono); letter-spacing: .05em; color: #b2a99c; margin-bottom: 9px; }
-.email { display: inline-block; font: 14px/1.5 var(--mono); letter-spacing: -.015em; color: #c6bdae; white-space: nowrap; transition: color .4s var(--ease); }
-.email:hover, .email:focus-visible { color: #ff926f; }
-.actions { display: flex; gap: 28px; margin-top: 13px; }
-.actions > * { display: flex; align-items: center; justify-content: space-between; gap: 30px; min-height: 44px; padding: 10px 0; font: 9px/1.6 var(--mono); letter-spacing: .05em; color: #bfb5a5; border-top: 1px solid #f4f1ea38; transition: color .35s; }
-.actions > * > span { font-size: 17px; transition: transform .45s var(--ease); }
-.actions > *:hover, .actions > *:focus-visible { color: #ff926f; }
-.actions > *:hover > span { transform: translate(3px, -3px); }
-.copyStatus { height: 16px; font: 9px/1.6 var(--mono); letter-spacing: .025em; margin: 15px 0 0; color: #ddd6ca; }
-.availability { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px 22px; margin: 38px 0 0; padding-top: 18px; border-top: 1px solid #ff4d1c50; color: #bdb4a5; font: 9px/1.6 var(--mono); letter-spacing: .03em; }
-@media (max-width: 1100px) {
-  .contact { padding: 130px 7% 105px; }
-  .eyebrow { margin-bottom: 16px; }
-  .roleLine { font-size: 9px; margin-bottom: 38px; }
-  .heading { font-size: 7.7vw; }
-  .lower { gap: 6%; margin-top: 55px; }
-  .group legend { font-size: 10px; }
-  .chip { font-size: 10px; padding-right: 10px; }
-  .primaryContact { font-size: 3.4vw; }
-  .email { font-size: 13px; }
-  .actions { flex-wrap: wrap; gap: 16px; }
-  .actions > * { font-size: 9px; gap: 22px; }
+.contact:global(#contact-scroll) {
+  --label: clamp(13px, .76vw, 15px);
+  --section-gap: clamp(24px, 4svh, 56px);
+  --gap: clamp(24px, 5vw, 112px);
+  --line: 1px solid #e9dfd654;
+  color: #f4f1ea;
+  position: relative;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-color: #866251 #151312;
+  scrollbar-width: thin;
+  overscroll-behavior-y: contain;
+  scroll-padding-block: 105px 30px;
+  width: 100%;
+  height: calc(100dvh - 81px);
+  padding: 103px max(6vw, 64px) 26px;
+  background: radial-gradient(ellipse at 72% 20%, #81351e25, transparent 42%);
+}
+.header { display: grid; grid-template-columns: minmax(0, 1fr) 28%; align-items: center; gap: 4%; }
+.contact .header .eyebrow, .contact .header .roleLine {
+  margin: 0;
+  color: #e2ded5;
+  font: var(--label)/1.4 var(--mono);
+  letter-spacing: .035em;
+}
+.contact .header .eyebrow { color: #ff9971; margin-bottom: 5px; }
+.contact .header .roleLine { margin-bottom: clamp(15px, 2.3svh, 34px); }
+.contact .header .heading:global(#contact-title) {
+  margin: 0;
+  padding: 0 .09em;
+  font: italic 570 clamp(39px, min(5.4vw, 9.8svh), 112px)/1.03 var(--font-sans), sans-serif;
+  letter-spacing: -.06em;
+  transform: none;
+  filter: none;
+  text-shadow: 0 0 2px #fffa, 0 0 11px #fff7, 0 0 30px #f9e3d744, 0 0 45px #ff633422;
+}
+.contact .header .heading:global(#contact-title) > span { width: fit-content; max-width: 100%; display: block; }
+.contact .header .heading:global(#contact-title) > span:last-child { margin-left: .55em; }
+.signal { height: clamp(106px, 17svh, 206px); display: flex; gap: 2%; align-items: center; justify-content: center; pointer-events: none; }
+.signal i { width: 2px; background: #ff693a; opacity: .84; box-shadow: 0 0 12px #ff4d1c55; }
+.cue { display: inline-flex; gap: 16px; align-items: center; min-height: 44px; color: #ffae8b; font: var(--label)/1.4 var(--mono); margin-block: 9px 15px; }
+.cue span { display: block; font-size: 21px; }
+
+.contact:global(#contact-scroll) .lower, .contact .emailArea {
+  display: grid;
+  gap: var(--gap);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  margin: 0;
+}
+.configurator, .fields, .emailPreview { min-width: 0; }
+.contact .configurator .group { min-width: 0; padding: 0; border: 0; margin: 0 0 23px; }
+.contact .configurator .group legend, .contact .brief > span, .contact .emailArea .emailLabel, .field {
+  padding: 0;
+  font: 500 var(--label)/1.4 var(--mono);
+  margin: 0 0 11px;
+  color: #e6e0d6;
+  letter-spacing: .025em;
+}
+.contact .configurator .group .chips { display: grid; max-width: 100%; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.contact .configurator .group .chip {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  min-height: 48px;
+  color: #f4f1ea;
+  font: var(--label)/1.28 var(--mono);
+  letter-spacing: .01em;
+  border: 1px solid #efebe170;
+  background: #0a0908de;
+  transition: border-color .12s, background-color .12s, color .12s;
+}
+.contact .configurator .group .chip [data-scramble-label] { white-space: normal; }
+.chip input { position: absolute; inset: 0; z-index: 1; margin: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.chipMark { font-size: 16px; line-height: 1; }
+.contact .configurator .group .chip:hover { border-color: #ff936d; background: #2d1a13; }
+.chip:has(input:focus-visible) { outline: 2px solid #ff9973; outline-offset: 2px; }
+.contact .configurator .brief { padding: 16px 0 0; border-top: var(--line); color: #f4f1ea; }
+.contact .configurator .brief p { margin: 4px 0 0; font-size: clamp(19px, 1.38vw, 26px); line-height: 1.3; letter-spacing: -.036em; }
+
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; }
+.field { display: flex; flex-direction: column; gap: 3px; min-width: 0; margin: 0; }
+.fields > :nth-child(n+3) { grid-column: 1 / -1; }
+.contact:global(#contact-scroll) .field :is(input,textarea) {
+  appearance: none;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 1px solid #f4f1ea8a;
+  background: #0d0c0be6;
+  color: #f4f1ea;
+  caret-color: #ff855e;
+  cursor: text !important;
+  padding: 11px 12px;
+  font: 400 clamp(16px, 1.03vw, 20px)/1.35 var(--font-sans), sans-serif;
+  letter-spacing: -.012em;
+  width: 100%;
+  min-height: 46px;
+  resize: vertical;
+}
+.field :is(input,textarea)::placeholder { color: #afaaa4; }
+.field :is(input,textarea):focus { outline: 2px solid #ff936c; outline-offset: 1px; }
+.field:focus-within { color: #ffae8b; }
+.field :is(input,textarea):user-invalid { outline: 2px solid #ff936c; outline-offset: 1px; }
+.method { margin: 0; font: 400 clamp(16px, 1vw, 19px)/1.45 var(--font-sans), sans-serif; color: #e1ddd5; text-wrap: pretty; overflow-wrap: anywhere; }
+.compose { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; min-height: 54px; color: #080706; background: #ff673b; font: 600 var(--label)/1.35 var(--mono); letter-spacing: .04em; transition: background-color .15s; }
+.compose span { font-size: 22px; line-height: 1; }
+.compose:is(:hover,:focus-visible) { background: #ff916f; }
+
+.contact .emailArea { margin-top: var(--section-gap); padding-top: 22px; border-top: var(--line); }
+.contact .emailArea .emailPreview { display: block; border: 0; margin: 0; padding: 0; }
+.contact .emailArea .emailLabel { display: block; margin-bottom: 8px; }
+.contact .emailArea .email { display: inline-block; font-size: clamp(24px, 2.1vw, 40px); color: #eee8df; overflow-wrap: anywhere; }
+.contact .emailArea .actions { display: flex; flex-wrap: wrap; gap: 0 24px; margin-top: 8px; }
+.contact .actions > * { display: inline-flex; gap: 14px; align-items: center; min-height: 44px; color: #f4f1ea; font: var(--label)/1.3 var(--mono); }
+.contact .actions > * > span { font-size: 18px; }
+.contact .emailArea .copyStatus { min-height: 20px; margin: 0; color: #ffab8a; font: var(--label)/1.4 var(--mono); }
+.contact .emailArea .primaryContact { display: block; color: #f4f1ea; padding-block: 7px; font-size: clamp(22px, 2.04vw, 40px); line-height: 1.15; letter-spacing: -.047em; font-weight: 530; }
+.contact .emailArea .primaryContact i { display: inline-block; font-style: normal; }
+.contact .emailArea .primaryContact small { display: block; color: #e2ddd3; margin: 10px 0 0; font: var(--label)/1.35 var(--mono); }
+.contact .emailArea :is(a,button):is(:hover,:focus-visible) { color: #ffab86; }
+.contact:global(#contact-scroll) .availability { display: flex; align-items: center; justify-content: space-between; margin: 22px 0 0; flex-wrap: wrap; gap: 12px 18px; font: var(--label)/1.45 var(--mono); color: #d2ccc1; }
+.contact .availability :global(.availability-chip) { border-color: #f4f1ea52; color: #e6e0d7; font-size: var(--label); padding: 6px 10px; }
+
+@media (max-width: 1170px) {
+  .contact .configurator .group .chips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fields { grid-template-columns: 1fr; }
+}
+@media (max-width: 940px) {
+  .contact:global(#contact-scroll) { padding-inline: 5vw; }
+  .contact:global(#contact-scroll) .lower, .contact .emailArea { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+  .contact .configurator .group .chips { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .fields { grid-template-columns: 1fr 1fr; }
+  .contact .configurator .group { margin-bottom: 17px; }
 }
 @media (max-width: 767px) {
-  .contact { height: 100svh; min-height: 0; padding: 98px 24px 78px; }
-  .eyebrow { margin-bottom: 14px; font-size: 9px; }
-  .eyebrow > span:last-child { font-size: 8px; }
-  .roleLine { font-size: 8px; letter-spacing: .01em; margin-bottom: 38px; }
-  .heading { font-size: clamp(28px, 7.8vw, 56px); line-height: 1.1; letter-spacing: -.065em; }
-  .heading > span:last-child { margin-left: .65em; }
-  .lower { display: flex; flex-direction: column; align-items: stretch; gap: 38px; margin-top: 46px; }
-  .group { margin-bottom: 25px; }
-  .group legend { font-size: 9px; margin-bottom: 12px; }
-  .chips { gap: 8px; }
-  .chip { min-height: 44px; font-size: 9px; gap: 7px; padding: 8px 10px; }
-  .chipMark { font-size: 12px; }
-  .brief { font-size: 9px; }
-  .brief > span { font-size: 8px; }
-  .emailArea { align-self: stretch; }
-  .primaryContact { font-size: 35px; }
-  .primaryContact small { font-size: 9px; margin-top: 16px; }
-  .emailPreview { margin-top: 25px; }
-  .emailLabel { font-size: 8px; margin-bottom: 12px; }
-  .email { font-size: 13px; }
-  .actions { margin-top: 15px; gap: 25px; flex-wrap: nowrap; }
-  .actions > * { flex: 1; font-size: 9px; gap: 12px; min-height: 44px; }
-  .copyStatus { font-size: 8px; margin-top: 8px; }
-  .availability { flex-direction: column; gap: 8px; font-size: 8px; margin-top: 30px; padding-top: 16px; }
+  .contact:global(#contact-scroll) { padding: 80px 6vw 24px; --label: 12px; scroll-padding-top: 88px; }
+  .header { position: relative; display: block; }
+  .signal { position: absolute; top: -7px; right: 0; width: 22%; height: 31px; }
+  .signal i { width: 1px; }
+  .contact .header .heading:global(#contact-title) { font-size: 8.95vw; line-height: 1.04; }
+  .contact .header .heading:global(#contact-title) > span:last-child { margin-left: .4em; }
+  .contact .header .roleLine { letter-spacing: 0; }
+  .cue { margin-block: 3px 9px; }
+  .contact .configurator .group .chips { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 7px; }
+  .contact .configurator .group .chip { min-height: 46px; gap: 6px; padding: 8px; font-size: 12px; letter-spacing: 0; text-wrap: balance; }
+  .contact .configurator .group:nth-child(2) .chips { grid-template-columns: .71fr 1fr 1.1fr; }
+  .contact .configurator .group:nth-child(2) .chip { padding-inline: 6px; gap: 4px; }
+  .contact .configurator .group legend { margin-bottom: 8px; }
+  .contact .configurator .brief { padding-top: 12px; }
+  .fields { grid-template-columns: 1fr; }
+  .contact .emailArea .email { font-size: clamp(22px, 7vw, 32px); }
+  .contact .emailArea .actions { gap: 0 20px; }
+  .contact .emailArea .actions > * { gap: 10px; }
+  .contact:global(#contact-scroll) .availability { margin-top: 11px; }
 }
-@media (max-height: 820px) and (min-width: 768px) {
-  .contact { padding-top: 110px; }
-  .eyebrow { margin-bottom: 12px; }
-  .roleLine { margin-bottom: 28px; }
-  .heading { font-size: 6.5vw; }
-  .lower { margin-top: 40px; }
-  .group { margin-bottom: 25px; }
-  .availability { margin-top: 24px; }
+@media (max-width: 360px) {
+  .contact:global(#contact-scroll) { padding-inline: 5vw; }
+  .contact .header .roleLine { font-size: 11px; }
+  .contact .configurator .group .chip { font-size: 11px; }
+  .contact .configurator .group:nth-child(2) .chip { padding-inline: 4px; }
+  .contact .emailArea .actions > * { gap: 7px; }
 }
-@media (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .chip { cursor: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .signal i { animation: pulse 2.8s ease-in-out infinite alternate; }
+  :global([data-idle=true]) .signal i { animation-play-state: paused; }
+  .cue span { animation: cue 1.3s ease-in-out 4 alternate; }
+  .contact .heading > span, .brief p { animation: arrive .26s var(--ease) backwards; }
+  .contact .heading > span:last-child { animation-delay: .07s; }
+  @keyframes pulse { 0%, 100% { transform: scaleY(.35); opacity: .5; } 22%, 74% { transform: scaleY(1); opacity: 1; } 50% { transform: scaleY(.64); } }
+  @keyframes cue { to { transform: translateY(4px); } }
+  @keyframes arrive { from { transform: translateY(12px); opacity: .7; } }
 }
 @media (prefers-reduced-motion: reduce) {
-  .heading { transform: rotate(-2deg); }
+  .compose, .contact .configurator .group .chip { transition: none; }
 }
