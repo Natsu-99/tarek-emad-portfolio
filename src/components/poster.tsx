@@ -39,12 +39,50 @@ export function Poster() {
   const hold = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     const button = hold.current; if (!button) return;
-    let down = false, origin = 0;
-    const release = () => { down = false; button.dataset.holding = "false"; window.dispatchEvent(new CustomEvent("portfolio:breathe", { detail: 0 })); };
-    const start = (event: PointerEvent) => { if (!event.isPrimary || event.button !== 0) return; event.preventDefault(); origin = event.clientX; down = true; button.setPointerCapture(event.pointerId); button.dataset.holding = "true"; window.dispatchEvent(new CustomEvent("portfolio:breathe", { detail: 1 })); };
-    const move = (event: PointerEvent) => { if (down) window.dispatchEvent(new CustomEvent("portfolio:breathe", { detail: 1 + Math.min(1, Math.abs(event.clientX - origin) / 150) })); };
-    button.addEventListener("lostpointercapture", release); window.addEventListener("blur", release); button.addEventListener("pointerdown", start); button.addEventListener("pointermove", move); button.addEventListener("pointerup", release); button.addEventListener("pointercancel", release);
-    return () => { release(); button.removeEventListener("lostpointercapture", release); window.removeEventListener("blur", release); button.removeEventListener("pointerdown", start); button.removeEventListener("pointermove", move); button.removeEventListener("pointerup", release); button.removeEventListener("pointercancel", release); };
+    const surface = button.closest<HTMLElement>(".experience")!;
+    let active = -1, x = 0, y = 0, held = false, swallow = false;
+    let timer: ReturnType<typeof setTimeout>;
+    const breathe = (detail: number) => window.dispatchEvent(new CustomEvent("portfolio:breathe", { detail }));
+    const release = () => {
+      clearTimeout(timer);
+      if (active === -1) return;
+      swallow = held; held = false; active = -1;
+      button.dataset.holding = "false";
+      breathe(0);
+    };
+    const start = (event: PointerEvent) => {
+      swallow = false;
+      if (!event.isPrimary || event.button !== 0 || surface.dataset.booting === "true" || surface.dataset.idle === "true" || document.querySelector("dialog[open]")) return;
+      x = event.clientX; y = event.clientY; active = event.pointerId;
+      const begin = () => { held = true; button.dataset.holding = "true"; breathe(1); };
+      if (button.contains(event.target as Node)) begin();
+      else timer = setTimeout(begin, 170);
+    };
+    const move = (event: PointerEvent) => {
+      if (event.pointerId !== active) return;
+      const distance = Math.hypot(event.clientX - x, event.clientY - y);
+      if (!held && distance > 9 && event.pointerType !== "touch") {
+        clearTimeout(timer); held = true; button.dataset.holding = "true";
+      }
+      if (held) breathe(1 + Math.min(1, distance / 160));
+    };
+    const end = (event: PointerEvent) => { if (event.pointerId === active) release(); };
+    const click = (event: MouseEvent) => {
+      if (swallow && event.detail > 0) { event.preventDefault(); event.stopImmediatePropagation(); }
+      swallow = false;
+    };
+    const cancelNative = (event: Event) => { if (active !== -1) event.preventDefault(); };
+    const controller = new AbortController(), options = { capture:true, signal:controller.signal };
+    window.addEventListener("pointerdown", start, options);
+    window.addEventListener("pointermove", move, options);
+    window.addEventListener("pointerup", end, options);
+    window.addEventListener("pointercancel", end, options);
+    window.addEventListener("blur", release, options);
+    document.addEventListener("visibilitychange", release, options);
+    window.addEventListener("click", click, options);
+    window.addEventListener("contextmenu", cancelNative, options);
+    window.addEventListener("dragstart", cancelNative, options);
+    return () => { release(); controller.abort(); };
   }, []);
   return <section className="poster" aria-labelledby="home-headline">
     <CodeWorld scene={scene} />
@@ -52,7 +90,7 @@ export function Poster() {
     <div className="scene-label mono" data-scene={scene}><span ref={sceneText}>{scenes[scene]}</span></div>
     <div className="headline-perspective"><div ref={plane} className="headline-plane"><h1 id="home-headline" className="poster-headline" aria-label="DESIGN THAT SELLS, NOT JUST SHINES."><span className="headline-line" aria-hidden="true">DESIGN THAT</span><span className="headline-line" aria-hidden="true">SELLS, NOT</span><span className="headline-line" aria-hidden="true">JUST SHINES.</span></h1></div></div>
     <div className="home-code"><CodeLine key={scene} code={['idea > tool;', 'craft > template;', 'sales > vanity;'][scene]} /></div>
-    <button ref={hold} className="breathe-control mono" data-cursor="HOLD" onKeyDown={e => { if (e.key === " " || e.key === "Enter") window.dispatchEvent(new CustomEvent("portfolio:breathe", { detail: 1 })); }} onKeyUp={() => window.dispatchEvent(new CustomEvent("portfolio:breathe", { detail: 0 }))} onBlur={() => window.dispatchEvent(new CustomEvent("portfolio:breathe", { detail: 0 }))}><span className="breathe-ring" aria-hidden="true" />HOLD + DRAG TO BREATHE</button>
+    <button ref={hold} className="breathe-control mono" data-cursor="HOLD" onKeyDown={e => { if (e.key === " " || e.key === "Enter") window.dispatchEvent(new CustomEvent("portfolio:breathe", { detail: 1 })); }} onKeyUp={() => window.dispatchEvent(new CustomEvent("portfolio:breathe", { detail: 0 }))} onBlur={() => window.dispatchEvent(new CustomEvent("portfolio:breathe", { detail: 0 }))}><span className="breathe-ring" aria-hidden="true" />HOLD ANYWHERE TO BREATHE</button>
     <div className="intro"><span className="mono intro-label">AI CREATION / UI/UX / FILM</span><p>AI creator, UI/UX designer and video editor from Cairo. I build interfaces, brands and films that move people to act.</p></div>
     <Link className="view-index" href="/work" aria-label="Explore all seven projects"><span>VIEW WORK</span><span aria-hidden="true">↗</span></Link>
   </section>;

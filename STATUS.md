@@ -69,3 +69,5 @@ A hosted review · Vercel desktop and Render 390×844 Home recorded; both return
 Owner correction · Home now has one Work action and rotating discipline tags. Removed the featured strip, project links and associated assets from the Home component.
 
 Owner correction · First Home visit now waits for ENTER with a glowing name, code editor and skippable compile sequence. Enter starts the original credited Chillin Hard loop in the activation stack, tears the frame for 270 ms and staggers Home features. Inner pages stay direct. Reduced motion bypasses the tear, not the activation. Updated the audio and gate regressions.
+
+Home input · A primary hold on the poster, text, navigation or background starts breathing; release, cancellation, window blur and visibility changes stop it. Keep short taps and keyboard actions, suppress long-press navigation and native selection.

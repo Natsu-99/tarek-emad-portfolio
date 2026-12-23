@@ -86,3 +86,7 @@
 }
 @media(max-width:767px){.experience .round4-boot .boot-clock,.experience .round4-boot .boot-log,.experience .round4-boot .boot-clock span{font-size:10px}.round4-boot .orbit-code{left:15%;top:25%}.round4-boot .orbit-code code{display:block}.round4-boot .orbit-vector{top:69%}}
 @media(max-height:650px){.experience .round4-boot .boot-log{display:none}}
+.experience[data-route="/"] .site-ui{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+@media(min-height:661px){.experience[data-route="/"] .poster{touch-action:pinch-zoom}}
+.experience[data-route="/"] .poster .breathe-control[data-holding=true]{color:#ff995f}
+.experience[data-route="/"] .poster .breathe-control[data-holding=true] .breathe-ring{background:#ff4d1c}
