@@ -28,9 +28,9 @@ export const manifesto = [
 ] as const;
 
 export const scenes = [
-  "VIREX / FASHION, FILM & AI / 2026",
-  "PURRFY / BRAND IDENTITY / 2026",
-  "SUBSC / 3D WEB EXPERIENCE / 2026",
+  "01 / FILM & ART DIRECTION",
+  "02 / BRAND IDENTITY",
+  "03 / UI & UX DESIGN",
 ] as const;
 
 // One persistent renderer interpolates between these route formations.

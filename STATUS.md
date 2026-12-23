@@ -65,3 +65,5 @@ A2 · Camera-linked syntax, typing file tabs, vector handles, floating tools and
 A3 · Increased chrome contrast and type, removed navigation scramble and the delayed router callback, offset the cursor over actions and moved phone side controls into the footer. Not-found uses normal Link recovery, with a direct Work action.
 
 A hosted review · Vercel desktop and Render 390×844 Home recorded; both returned 200, hold selected zero text. Offset the phone tab, corrected the INK reference number and use document navigation on 404 after the Vercel check remained on /missing at 800 ms. Added a destination assertion.
+
+Owner correction · Home now has one Work action and rotating discipline tags. Removed the featured strip, project links and associated assets from the Home component.

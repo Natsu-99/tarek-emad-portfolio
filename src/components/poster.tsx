@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { CodeWorld } from "./code-world";
 import { gsap } from "gsap";
@@ -8,11 +7,6 @@ import { ROLE_LINE, scenes, site } from "@/lib/config";
 import { decode, reducedMotion } from "@/lib/motion";
 import { CodeLine } from "./code-line";
 
-const frames = [
-  ["virex", "VIREX", "Fashion & film", "09-virex-tshirt-flatlay.jpg"],
-  ["purrfy", "PURRFY", "Brand identity", "06-purrfy-brand-identity.jpg"],
-  ["ink-posters", "INK & POSTERS", "Illustration", "05-illustration-portrait-red.jpg"],
-];
 export function Poster() {
   const [scene, setScene] = useState(0);
   const plane = useRef<HTMLDivElement>(null);
@@ -60,12 +54,6 @@ export function Poster() {
     <div className="home-code"><CodeLine key={scene} code={['idea > tool;', 'craft > template;', 'sales > vanity;'][scene]} /></div>
     <button ref={hold} className="breathe-control mono" data-cursor="HOLD" onKeyDown={e => { if (e.key === " " || e.key === "Enter") window.dispatchEvent(new CustomEvent("portfolio:breathe", { detail: 1 })); }} onKeyUp={() => window.dispatchEvent(new CustomEvent("portfolio:breathe", { detail: 0 }))} onBlur={() => window.dispatchEvent(new CustomEvent("portfolio:breathe", { detail: 0 }))}><span className="breathe-ring" aria-hidden="true" />HOLD + DRAG TO BREATHE</button>
     <div className="intro"><span className="mono intro-label">AI CREATION / UI/UX / FILM</span><p>AI creator, UI/UX designer and video editor from Cairo. I build interfaces, brands and films that move people to act.</p></div>
-    <div className="home-strip">
-      <Link className="view-index" href="/work" aria-label="Explore all seven projects"><span>VIEW WORK</span><span aria-hidden="true">↗</span></Link>
-      {frames.map(([slug, title, type, src], index) => <Link href={"/work/" + slug} className="home-frame" key={slug}>
-        <div><Image src={"/portfolio/"+src} unoptimized fill loading="eager" alt="" /></div>
-        <span><small className="mono">0{index===2 ? 6 : index+1} / {type}</small>{title}</span><span aria-hidden="true">↗</span>
-      </Link>)}
-    </div>
+    <Link className="view-index" href="/work" aria-label="Explore all seven projects"><span>VIEW WORK</span><span aria-hidden="true">↗</span></Link>
   </section>;
 }
