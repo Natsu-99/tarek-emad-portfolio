@@ -35,3 +35,5 @@ Strengthening · 15 December 2026
 2. Covers — Prerendered matching stills under high-priority original images; VIREX and INK retain the full frame. Film posters are actual frames from VIREX (1.7 s), the HOR cut (7.5 s) and LUCÍR (76 s). Duration labels use measured lengths before metadata. No fictional screens for SUBSC or UI/UX LAB. Vercel entry spot check after 0398fba: Work 352 ms, About 140 ms, VIREX 274 ms warm; cold Work 7.25 s including 2.30 s TTFB.
 
 3. Reading effects — About and case pages draw a static low-density field while reading and resume the moving field in idle. Work uses the smaller particle tier. Removed reading headline filters, scrambles and word-by-word fades. The native cursor handles reading text; controls retain their ring.
+
+4. Work — One impulse per push with reverse jitter rejection and pointer capture cleanup. Added an index/grid choice, permanent preview, year and category, readable neighbours, independent preview space and phone thumbnails. SUBSC and UI/UX LAB use the existing project type treatments. Baseline Render replay passed 7/10.

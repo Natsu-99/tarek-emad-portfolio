@@ -56,11 +56,11 @@
   line-height: .83;
   letter-spacing: -.07em;
   white-space: nowrap;
-  transform: scaleX(var(--title-stretch, 1));
+  transform: scaleX(min(var(--fit,1),var(--title-stretch,1)));
   transform-origin: center center;
-  filter: url(#row-lens) blur(3px);
+  filter:none;
   will-change: transform, opacity;
-  text-shadow: 0 0 3px #f4f1ea78, 0 0 20px #f4f1ea50, 0 0 55px #f4f1ea22, .8px 0 #ff805c20, -.8px 0 #8cc9e420;
+  text-shadow:none;
   transition: opacity .1s ease-out;
 }
 .item[data-centered="true"] .titleText,
@@ -68,12 +68,12 @@
   color: #f4f1ea;
   opacity: 1;
   font-weight: 590;
-  text-shadow: 0 0 4px #fff, 0 0 16px #f4f1eac9, 0 0 48px #f4f1ea80, 0 0 90px #f4f1ea32, 1px 0 #ff805c35, -1px 0 #8cc9e430;
+  text-shadow: 0 0 10px #f4f1ea60, 0 0 32px #f4f1ea30, 1px 0 #ff805c35, -1px 0 #8cc9e430;
 }
 .item[data-centered="true"] .titleText,
 .item[data-selected="true"] .titleText { filter: url(#row-lens); }
 .drum[data-has-selection="true"] .item:not([data-selected="true"]) .titleText {
-  opacity: .58;
+  opacity: .9;
 }
 .item[data-selected="true"] .titleText { opacity: 1; }
 .item[data-wrapped-row] { pointer-events: none; }
@@ -159,3 +159,44 @@
   .titleText { filter: none !important; transition: none; }
   .drum[data-has-selection="true"] .item:not([data-selected="true"]) .titleText { opacity: .85; }
 }
+
+.stage[data-case-open=true] { visibility:hidden }
+.stage[data-mode=grid] {touch-action:pan-y}
+.stage[data-mode=grid] > :is(.meta,.drum,.categoryChip,.preview,.controlBar) {display:none}
+.stage .drum .item:not([data-centered=true],[data-selected=true]) .titleText {filter:none}
+.mode,.meta,.grid {position:absolute;left:var(--margin);font:10px/1.5 var(--mono);letter-spacing:.055em}
+.mode {top:96px;display:flex;gap:14px;z-index:85}
+.mode button {min-height:44px;color:#b3afa8;border-bottom:1px solid transparent}
+.mode button[aria-pressed=true],.mode button:hover {color:#fff;border-color:currentColor}
+.meta {top:50%;color:#c9c6c0;max-width:16vw;transform:translateY(-50%);pointer-events:none}
+.meta strong {display:block;color:var(--cream);margin-top:6px;font-weight:500}
+.grid {inset:156px var(--margin) 96px;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 20px;align-content:start;scrollbar-width:thin;padding:2px 8px 30px 2px}
+.grid a {min-width:0;transition:color .12s}
+.tile {position:relative;aspect-ratio:1.56;background:#12110f;overflow:hidden}
+.tile img {object-fit:contain;transition:transform .2s ease-out}
+.grid a:hover img,.grid a:focus-visible img {transform:scale(1.045)}
+.gridLine {display:flex;justify-content:space-between;margin-block:12px 6px}
+.grid a:hover .gridLine,.grid a:focus-visible .gridLine {color:#ffa17c}
+.grid a>strong {display:block;font:550 clamp(24px,2.15vw,42px)/1.08 var(--font-sans);letter-spacing:-.055em}
+.grid small {display:block;color:#c4c2bc;margin-top:7px;font-size:10px}
+@media(max-width:1280px){.preview{width:185px;height:128px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:899px){
+ .mode{top:92px;left:auto;right:var(--margin);gap:10px;font-size:9px}
+ .mode button{min-width:33px}
+ .stage .preview,.stage .categoryChip {transform:none!important;left:var(--margin);top:88px}
+ .stage .preview {width:82px;height:58px}
+ .meta,.stage .categoryChip {left:calc(var(--margin) + 95px);font-size:8px;max-width:calc(100vw - 2 * var(--margin) - 185px);letter-spacing:0}
+ .meta {top:88px;transform:none}.meta strong{margin-top:2px}
+ .stage .categoryChip {top:120px;border:0;padding:0;background:none;white-space:normal}
+ .stage .drum {mask-image:linear-gradient(transparent 150px,#000 175px,#000 calc(100% - 107px),transparent calc(100% - 81px))}
+ .stage .titleText {font-size:min(10.6vw,calc((100svh - 256px) / 8));transform:scaleX(min(var(--fit,1),var(--title-stretch-mobile,1)))}
+ .typePreview strong {font-size:14px}.typePreview>span{font-size:6px;text-align:center}
+ .grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:23px 14px;top:140px;bottom:82px;padding-right:2px}
+ .grid a>strong {font-size:clamp(18px,4.8vw,30px)}.gridLine,.grid small {font-size:8px;letter-spacing:0}
+ .stage[data-mode=grid] .mode{left:var(--margin);right:auto}
+}
+@media(max-width:365px){.stage .preview {width:61px;height:46px}.meta,.stage .categoryChip {left:calc(var(--margin) + 70px);max-width:115px}.mode{gap:3px}}
+@media(prefers-reduced-motion:reduce){.tile img{transition:none}}
+
+.stage:not([data-phase]) .item {transform:translate(-50%,-50%)}
+.stage:not([data-phase]) .item:not([data-centered=true]) {visibility:hidden}

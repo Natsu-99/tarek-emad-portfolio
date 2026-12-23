@@ -89,7 +89,20 @@ test("the work cylinder exposes the seven owner-pack titles in order", async ({ 
     image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0
   ).length)).toBe(5);
   await page.locator('a[data-project=virex]').hover();
-  await expect(page.getByTestId('work-preview').locator('img[data-active=true]')).toBeVisible();
+  const preview = page.getByTestId('work-preview');
+  await expect(preview.locator('img[data-active=true]')).toBeVisible();
+  expect(await preview.evaluate(box => {
+    const p = box.getBoundingClientRect();
+    return [...document.querySelectorAll('[data-cylinder-title]')].every(title => title.getBoundingClientRect().right < p.left);
+  })).toBe(true);
+  await page.getByRole("button", { name: "GRID", exact: true }).click();
+  const cards = page.locator("[data-work-grid] a");
+  await expect(cards).toHaveCount(7);
+  await expect(cards.nth(4)).toContainText("LUCÍR");
+  await expect(cards.nth(4)).toContainText("FASHION WEB DESIGN");
+  await expect(cards.nth(4)).toContainText("2025");
+  await cards.nth(4).click();
+  await expect(page.locator("#case-title")).toHaveText("LUCÍR");
 });
 
 test("a decaying wheel burst and a title drag each step once across the wrap", async ({ page }) => {
@@ -128,6 +141,20 @@ test("a decaying wheel burst and a title drag each step once across the wrap", a
   await expect(page.getByTestId('work-category-chip')).toHaveText('BRAND IDENTITY');
   await expect(page).toHaveURL(/\/work$/);
   await expect(page.locator('.coding-cursor')).toHaveCSS('opacity','1');
+
+  // Three deliberate pushes begin while the previous impulse is fading.
+  await page.mouse.move(x, y);
+  const packets = [0, 125, 250].flatMap(at =>
+    [12, 39, 67, 37, 18, 6].map((delta, i) => [at + i * 18, delta]),
+  );
+  await Promise.all(packets.map(async ([delay, delta]) => {
+    await page.waitForTimeout(delay);
+    await page.mouse.wheel(0, delta);
+  }));
+  await expect(stage).toHaveAttribute('data-moving', 'false');
+  await expect(stage.locator('[data-centered=true] a')).toHaveAttribute('data-project', 'lucir');
+  await expect(page.getByTestId('work-preview')).toHaveAttribute('data-preview-project', 'lucir');
+  await expect(page.getByTestId('work-category-chip')).toHaveText('FASHION WEB DESIGN');
 });
 
 test("VIREX film waits for a click, loads real metadata, and plays", async ({ page }) => {

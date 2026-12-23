@@ -6,7 +6,7 @@ import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { gsap } from "gsap";
 import { projects as projectArchive } from "@/lib/projects";
-import { decode, reducedMotion } from "@/lib/motion";
+import { reducedMotion } from "@/lib/motion";
 import styles from "./work-cylinder.module.css";
 
 // AI CREATION remains available as its own case study from About and VIREX.
@@ -51,12 +51,12 @@ export function WorkCylinder({ thumbnails }: { thumbnails: Record<string, string
   const selectedRef = useRef<number | null>(null);
   const previewPositionIndex = useRef<number | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
-  const [previewIndex, setPreviewIndex] = useState<number | null>(null);
+  const [grid, setGrid] = useState(false);
   const [decodedCovers, setDecodedCovers] = useState<Set<string>>(() => new Set());
   const [centerIndex, setCenterIndex] = useState(0);
   const isTouch = useSyncExternalStore(subscribeTouch, getTouchSnapshot, getServerTouchSnapshot);
   const selectedProject = selected === null ? null : projects[selected];
-  const previewProject = previewIndex === null ? null : projects[previewIndex];
+  const previewProject = selectedProject ?? projects[centerIndex];
   const previewReady = previewProject !== null && (!previewProject.cover || decodedCovers.has(previewProject.slug));
 
   const positionPreview = useCallback((pointerOverride?: { clientX: number; clientY: number }) => {
@@ -66,43 +66,15 @@ export function WorkCylinder({ thumbnails }: { thumbnails: Record<string, string
     const frameWidth = preview.current.offsetWidth;
     const frameHeight = preview.current.offsetHeight;
     const stageBounds = root.current?.getBoundingClientRect();
-    if (!stageBounds || selectedRef.current === null) return false;
+    if (!stageBounds) return false;
     const livePointer = pointerOverride ?? (pointer.current.inside ? { clientX: pointer.current.x, clientY: pointer.current.y } : undefined);
     const pointerX = livePointer ? livePointer.clientX - stageBounds.left : width * 0.65;
     const pointerY = livePointer ? livePointer.clientY - stageBounds.top : height * 0.5;
-    const edge = width < 1100 ? 10 : 8;
-    const safeTop = height < 700 ? 86 : 96;
-    const safeBottom = height - (height < 700 ? 70 : 88);
-    const minX = edge;
-    const maxX = width - edge - frameWidth;
-    const maxY = Math.max(safeTop, safeBottom - frameHeight);
+    // Follow vertically inside the reserved margin, never across a title.
+    if (width < 900) return true;
     const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
-    const focusedItem = items.current[selectedRef.current ?? -1];
-    const focusedTitle = focusedItem?.querySelector<HTMLElement>("[data-cylinder-title]");
-    const focusedRect = focusedTitle?.getBoundingClientRect();
-    const focusedBounds = focusedRect && stageBounds ? {
-      left: focusedRect.left - stageBounds.left,
-      right: focusedRect.right - stageBounds.left,
-      top: focusedRect.top - stageBounds.top,
-      bottom: focusedRect.bottom - stageBounds.top,
-    } : null;
-    const candidates = [
-      { x: pointerX + 42, y: Math.max(pointerY + 70, (focusedBounds?.bottom ?? 0) + 12) },
-      { x: pointerX - frameWidth - 22, y: Math.max(pointerY + 70, (focusedBounds?.bottom ?? 0) + 12) },
-      { x: pointerX + 42, y: pointerY - frameHeight - 34 },
-      { x: pointerX - frameWidth - 22, y: pointerY - frameHeight - 34 },
-      { x: width - frameWidth - edge, y: pointerY - frameHeight * 0.5 },
-      { x: edge, y: pointerY - frameHeight * 0.5 },
-      { x: width - frameWidth - edge, y: safeTop },
-      { x: edge, y: safeTop },
-    ].map(point => ({ x: clamp(point.x, minX, maxX), y: clamp(point.y, safeTop, maxY) }));
-    const clearOfFocusedTitle = (point: { x: number; y: number }) => !focusedBounds || !(
-      point.x < focusedBounds.right + 8 && point.x + frameWidth > focusedBounds.left - 8
-      && point.y < focusedBounds.bottom + 8 && point.y + frameHeight > focusedBounds.top - 8
-    );
-    const freePosition = candidates.find(clearOfFocusedTitle) ?? candidates[0];
-    if (!freePosition) return false;
-    const { x, y } = freePosition;
+    const x = width - frameWidth - Math.max(24, width * .025);
+    const y = clamp(pointerY - frameHeight * .5, 125, height - frameHeight - 148);
     const tiltX = livePointer ? clamp((pointerY / height - 0.5) * -10, -5, 5) : 0;
     const tiltY = livePointer ? clamp((pointerX / width - 0.5) * 12, -6, 6) : 0;
     const duration = reducedMotion() ? 0 : 0.075;
@@ -114,10 +86,7 @@ export function WorkCylinder({ thumbnails }: { thumbnails: Record<string, string
       gsap.to(preview.current, { x, y, rotationX: tiltX, rotationY: tiltY, rotation: 1.5 + tiltY * 0.14, duration, ease: "power3.out", overwrite: "auto" });
     }
     if (categoryChip.current) {
-      const chipWidth = categoryChip.current.offsetWidth;
-      const chipX = clamp(pointerX + 16, edge, width - edge - chipWidth);
-      const chipY = clamp(pointerY - 38, safeTop, height - 24);
-      gsap.to(categoryChip.current, { x: chipX, y: chipY, duration, ease: "power3.out", overwrite: "auto" });
+      gsap.to(categoryChip.current, { x, y: y + frameHeight + 12, duration, ease: "power3.out", overwrite: "auto" });
     }
     return true;
   }, []);
@@ -126,13 +95,10 @@ export function WorkCylinder({ thumbnails }: { thumbnails: Record<string, string
     if (selectedRef.current === index) return;
     selectedRef.current = index;
     setSelected(index);
-    if (index !== null) {
-      setPreviewIndex(index);
-    }
-    else previewPositionIndex.current = null;
+    if (index === null) previewPositionIndex.current = null;
   }, []);
 
-  const settleOn = useCallback((index: number, duration = .245) => {
+  const settleOn = useCallback((index: number, duration = .215) => {
     const target = Math.round(nearest(index, latestTarget.current));
     latestTarget.current = target;
     if (root.current) root.current.dataset.moving = "true";
@@ -149,17 +115,21 @@ export function WorkCylinder({ thumbnails }: { thumbnails: Record<string, string
   useEffect(() => {
     const element = root.current;
     if (!element) return;
-    const resize = () => { dimensions.current = { width: element.clientWidth, height: element.clientHeight }; };
+    const resize = () => {
+      const width = element.clientWidth;
+      dimensions.current = { width, height: element.clientHeight };
+      const available = width >= 900 ? width * .94 - 2 * (preview.current?.offsetWidth ?? 260) - 70 : width * .9;
+      element.querySelectorAll<HTMLElement>("[data-cylinder-title]").forEach(title => {
+        title.style.setProperty("--fit", String(available / Math.max(1, title.offsetWidth)));
+      });
+      positionPreview();
+    };
     resize();
     const observer = new ResizeObserver(resize);
     observer.observe(element);
+    document.fonts.ready.then(() => { if (element.isConnected) resize(); });
     return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    const cleanups = Array.from(root.current?.querySelectorAll<HTMLElement>("[data-cylinder-title]") ?? []).map(element => decode(element, element.dataset.cylinderTitle ?? "", 280));
-    return () => cleanups.forEach(cancel => cancel());
-  }, []);
+  }, [grid, caseOpen, centerIndex, positionPreview]);
 
   useEffect(() => {
     if (!root.current) return;
@@ -175,21 +145,24 @@ export function WorkCylinder({ thumbnails }: { thumbnails: Record<string, string
   }, [caseOpen]);
 
   useEffect(() => {
-    if (caseOpen) return;
+    if (caseOpen || grid) return;
     const element = root.current;
     if (!element) return;
     let frame = 0;
     let lastProgress = -Infinity;
     let previousPhase = NaN, previousSize = dimensions.current;
-    let gesture = { direction: 0, total: 0, lastAt: -Infinity, lastDelta: 0, triggered: false };
+    const beginGesture = (direction: number, startedAt: number) => ({
+      direction, startedAt, lastAt: startedAt, lastDelta: 0, total: 0, peak: 0, reverse: 0, triggered: false,
+    });
+    let gesture = beginGesture(0, -Infinity);
     const render = (now: number) => {
       const value = phase.current.value;
       if (!document.hidden && (value !== previousPhase || dimensions.current !== previousSize)) {
         previousPhase = value;
         previousSize = dimensions.current;
         const { width, height } = dimensions.current;
-        const mobile = width < 768;
-        const pitch = height * .116;
+        const mobile = width < 900;
+        const pitch = mobile ? (height - 256) / 7.8 : height * .116;
         // Keep the offset in continuous turns. Only the project lookup wraps.
         const slot = Math.round(value);
         const newCenter = wrap(slot);
@@ -198,12 +171,12 @@ export function WorkCylinder({ thumbnails }: { thumbnails: Record<string, string
           const distance = offset + slot - value;
           const depth = Math.abs(distance);
           const bend = distance * distance;
-          const y = pitch * (distance * (1 - bend * .0055) - .1);
+          const y = (mobile ? 40 : 0) + pitch * (distance * (1 - bend * .0055) - .1);
           const x = -distance * (mobile ? 1.5 : 5);
           const z = -bend * (mobile ? 1.2 : 2);
           const scale = 1 - .054 * depth;
           item.style.transform = `translate(-50%, -50%) translate3d(${x}px, ${y}px, ${z}px) rotateX(${-distance * 5.6}deg) scale(${scale})`;
-          item.style.opacity = String(Math.max(mobile ? .6 : .4, 1 - depth * .18));
+          item.style.opacity = String(Math.max(.64, 1 - depth * .12));
         };
         items.current.forEach((item, index) => place(item, wrap(index - slot + 3) - 3));
         place(wrapItem.current, 4);
@@ -229,20 +202,33 @@ export function WorkCylinder({ thumbnails }: { thumbnails: Record<string, string
       event.preventDefault();
       const delta = (event.deltaY || event.deltaX) * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1);
       if (!delta) return;
-      // Delivery gaps can include a stalled frame. A fading tail stays latched.
       const direction = Math.sign(delta);
       const magnitude = Math.abs(delta);
       const gap = event.timeStamp - gesture.lastAt;
+      const reversed = direction !== gesture.direction;
+      let contribution = magnitude;
+      // A single opposite packet in a fading tail must not rearm the same swipe.
+      if (reversed && gesture.triggered && gap < 120) {
+        gesture.reverse += magnitude;
+        if (gesture.reverse < 24) return;
+        contribution = gesture.reverse;
+      } else gesture.reverse = 0;
+
+      // Trackpads can start a new push before the tail stops. Require a real
+      // valley followed by renewed acceleration, never just a delivery gap.
+      const renewed = event.timeStamp - gesture.startedAt >= 80 && gesture.lastDelta <= gesture.peak * .45
+        && magnitude >= Math.max(18, gesture.lastDelta * 2);
       const freshPush = gap >= 110 && magnitude >= Math.max(8, gesture.lastDelta * 1.45);
-      const separateNotch = gap >= 135 && magnitude >= 40 && magnitude === gesture.lastDelta;
+      const notch = gesture.startedAt === gesture.lastAt && gap >= 70 && magnitude >= 24 && magnitude === gesture.lastDelta;
       const quiet = gap >= (magnitude < gesture.lastDelta ? 550 : 250);
-      if (direction !== gesture.direction || quiet || freshPush || separateNotch || (!gesture.triggered && gap >= 120)) {
-        gesture = { direction, total: 0, lastAt: event.timeStamp, lastDelta: 0, triggered: false };
+      if (reversed || quiet || renewed || freshPush || notch || (!gesture.triggered && gap >= 120)) {
+        gesture = beginGesture(direction, event.timeStamp);
       }
       gesture.lastAt = event.timeStamp;
       gesture.lastDelta = magnitude;
+      gesture.peak = Math.max(gesture.peak, magnitude);
       if (gesture.triggered) return;
-      gesture.total += magnitude;
+      gesture.total += contribution;
       if (gesture.total < 24) return;
       gesture.triggered = true;
       // Accept the next step immediately, including when the last tween is running.
@@ -251,16 +237,16 @@ export function WorkCylinder({ thumbnails }: { thumbnails: Record<string, string
     };
     const keydown = (event: KeyboardEvent) => {
       const active = document.activeElement;
-      if (!element.contains(active) && active?.id !== "main-content") return;
+      if (active?.closest("button,dialog") || (active !== document.body && !element.contains(active) && active?.id !== "main-content")) return;
       if (event.altKey || event.metaKey || event.ctrlKey) return;
       if (["ArrowDown", "ArrowRight", "ArrowUp", "ArrowLeft"].includes(event.key)) {
         event.preventDefault();
         const direction = event.key === "ArrowDown" || event.key === "ArrowRight" ? 1 : -1;
         const base = latestTarget.current;
         settleOn(wrap(base + direction));
-      } else if (event.key === "Enter" && active?.id === "main-content") {
+      } else if (event.key === "Enter") {
         event.preventDefault();
-        router.push(`/work/${projects[center.current].slug}`, { scroll: false });
+        router.push(`/work/${projects[wrap(latestTarget.current)].slug}`, { scroll: false });
       }
     };
     const visibility = () => { previousPhase = NaN; };
@@ -273,21 +259,22 @@ export function WorkCylinder({ thumbnails }: { thumbnails: Record<string, string
       window.removeEventListener("keydown", keydown);
       document.removeEventListener("visibilitychange", visibility);
     };
-  }, [caseOpen, positionPreview, router, settleOn]);
+  }, [caseOpen, grid, positionPreview, router, settleOn]);
 
   useLayoutEffect(() => {
     const element = preview.current;
     if (!element) return;
     if (selected === null) {
-      gsap.to(element, { opacity: 0, duration: reducedMotion() ? 0 : 0.14, ease: "power3.out", overwrite: true });
+      positionPreview();
+      gsap.set(element, { opacity: 1, scale: 1 });
       return;
     }
     const hasClearPosition = positionPreview(pointer.current.inside ? {clientX: pointer.current.x, clientY: pointer.current.y} : undefined);
     if (!hasClearPosition) { gsap.set(element, { opacity: 0 }); return; }
-    gsap.fromTo(element, { opacity: 0, scale: 0.92 }, {
+    gsap.fromTo(element, { opacity: .82, scale: .98 }, {
       opacity: 1,
       scale: 1,
-      duration: reducedMotion() ? 0 : 0.4,
+      duration: reducedMotion() ? 0 : 0.16,
       ease: "power3.out",
       overwrite: true,
     });
@@ -327,6 +314,7 @@ export function WorkCylinder({ thumbnails }: { thumbnails: Record<string, string
     ref={root}
     className={styles.stage}
     data-testid="work-cylinder"
+    data-mode={grid ? "grid" : "index"}
     data-round="7"
     data-closing="1"
     onDragStart={event => event.preventDefault()}
@@ -338,6 +326,7 @@ export function WorkCylinder({ thumbnails }: { thumbnails: Record<string, string
     aria-hidden={caseOpen}
     inert={caseOpen}
     onPointerMove={event => {
+      if (grid) return;
       if (!touch.current.active) { movePreview(event); return; }
       if (event.pointerId !== touch.current.pointerId) return;
       if (event.pointerType === "mouse") pointer.current = { x: event.clientX, y: event.clientY, inside: true };
@@ -355,16 +344,31 @@ export function WorkCylinder({ thumbnails }: { thumbnails: Record<string, string
       }
     }}
     onPointerDown={event => {
-      if (event.button !== 0 || !event.isPrimary) return;
+      if (grid || (event.target as Element).closest("button") || event.button !== 0 || !event.isPrimary) return;
       touch.current = { active: true, moved: false, start: event.clientY, startPhase: latestTarget.current, startedAt: event.timeStamp, pointerId: event.pointerId, suppressUntil: 0 };
     }}
     onPointerUp={finishDrag}
     onPointerCancel={finishDrag}
-    onLostPointerCapture={finishDrag}
+    onLostPointerCapture={event => {
+      // Transferring implicit touch capture from a title bubbles a loss here.
+      if (event.target === event.currentTarget) finishDrag(event);
+    }}
     onPointerLeave={() => { pointer.current.inside = false; if (!isTouch && !touch.current.active) select(null); }}
   >
     <h1 className={styles.srOnly}>Selected work by TAREK EMAD</h1>
-    <div ref={drum} className={styles.drum} data-has-selection={selected !== null}>
+    <div className={styles.mode} role="group" aria-label="View projects">
+      <button aria-pressed={!grid} onClick={() => setGrid(false)}>INDEX</button>
+      <button aria-pressed={grid} onClick={() => setGrid(true)}>GRID</button>
+    </div>
+    {grid && <div className={styles.grid} data-work-grid>
+      {projects.map((project, i) => <Link key={project.slug} href={"/work/" + project.slug} scroll={false} prefetch={false} data-cursor="OPEN">
+        <div className={styles.tile}>{project.cover ? <Image unoptimized src={thumbnails[project.slug]} alt="" fill /> :
+          <div className={styles.typePreview}><strong>{project.title}</strong><span>{project.status}</span><i /></div>}</div>
+        <div className={styles.gridLine}><span>0{i+1} / {project.year}</span><span>↗</span></div>
+        <strong>{project.title}</strong><small>{project.category}</small>
+      </Link>)}
+    </div>}
+    <div ref={drum} inert={grid} className={styles.drum} data-has-selection={selected !== null}>
       {projects.map((project, index) => {
         return <div className={styles.item} ref={element => { items.current[index] = element; }} key={project.slug} data-selected={selected === index} data-centered={centerIndex === index} style={{ top: "50%" }}>
         <Link
@@ -381,7 +385,6 @@ export function WorkCylinder({ thumbnails }: { thumbnails: Record<string, string
           onClick={event => {
             if (performance.now() < touch.current.suppressUntil) { event.preventDefault(); return; }
             if (isTouch && selectedRef.current !== index) { event.preventDefault(); settleOn(index); }
-            else gsap.killTweensOf(phase.current);
           }}
         >
           <span className={styles.titleText} style={titleStyle(project.title)} data-cylinder-title={project.title}>{project.title}</span>
@@ -392,8 +395,9 @@ export function WorkCylinder({ thumbnails }: { thumbnails: Record<string, string
         <span className={styles.titleText} style={titleStyle(projects[wrap(centerIndex - 3)].title)} data-cylinder-title={projects[wrap(centerIndex - 3)].title}>{projects[wrap(centerIndex - 3)].title}</span>
       </div>
     </div>
-    <div ref={categoryChip} className={styles.categoryChip} data-testid="work-category-chip" data-visible={selected !== null} aria-hidden="true">{selectedProject?.category}</div>
-    <div className={styles.preview} ref={preview} data-testid="work-preview" data-preview-project={previewProject?.slug} aria-hidden="true" data-visible={selected !== null} data-ready={previewReady}>
+    <div ref={categoryChip} className={styles.categoryChip} data-testid="work-category-chip" data-visible="true" aria-hidden="true">{previewProject.category}</div>
+    <div className={styles.meta} aria-live="polite">0{projects.indexOf(previewProject)+1} / 07 · {previewProject.year}<strong>{previewProject.title}</strong></div>
+    <div className={styles.preview} ref={preview} data-testid="work-preview" data-preview-project={previewProject?.slug} aria-hidden="true" data-visible="true" data-ready={previewReady}>
       {projects.filter(project => project.cover).map(project => <Image
         key={project.slug}
         src={thumbnails[project.slug]}
