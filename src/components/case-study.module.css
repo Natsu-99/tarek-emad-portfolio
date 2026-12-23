@@ -196,3 +196,5 @@
 @media(max-width:365px){.case .filmControls{font-size:8px;column-gap:7px}.case .filmSection {padding-inline:14px}}
 @media(max-height:560px){.case{--head:112px;--foot:72px}.case .caseControls{top:71px}.case .close{min-height:32px}.case .rail{bottom:48px;top:auto}.case .filmControls{padding:0}}
 .screen {position:absolute;inset:0}
+
+.galleryImage,.viewer img {background-position:center;background-size:contain;background-repeat:no-repeat}

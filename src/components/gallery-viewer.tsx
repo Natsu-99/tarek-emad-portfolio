@@ -1,17 +1,22 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import type { Project } from "@/lib/projects";
 import styles from "./case-study.module.css";
 
-export function GalleryViewer({ project }: { project: Project }) {
+export function GalleryViewer({ project, thumbs }: { project: Project; thumbs: Record<string, string> }) {
   const items = project.gallery;
   const dialog = useRef<HTMLDialogElement>(null);
+  const viewer = useRef<HTMLDivElement>(null);
   const start = useRef<{ x: number; y: number } | null>(null);
   const [index, setIndex] = useState<number | null>(null);
   const [zoom, setZoom] = useState(false);
   const item = index === null ? null : items[index];
+  useLayoutEffect(() => {
+    const el = viewer.current;
+    if (el && zoom) el.scrollTo((el.scrollWidth - el.clientWidth) / 2, (el.scrollHeight - el.clientHeight) / 2);
+  }, [zoom]);
   const step = (by: number) => {
     setZoom(false);
     setIndex(old => old === null ? null : (old + items.length + by) % items.length);
@@ -23,7 +28,7 @@ export function GalleryViewer({ project }: { project: Project }) {
         <button type="button" className={styles.galleryViewport} data-cursor="ZOOM" aria-label={"View " + (i+1) + ": " + entry.alt}
           onClick={() => { setIndex(i); dialog.current?.showModal(); }}>
           <Image src={entry.src} alt={entry.alt} fill sizes={i === 0 || entry.crop === "muralDetail" ? "(max-width: 767px) 100vw, 85vw" : "(max-width: 767px) 100vw, 42vw"}
-            className={styles.galleryImage} style={entry.position ? { objectPosition: entry.position } : undefined} />
+            className={styles.galleryImage} style={{ objectPosition: entry.position, backgroundImage: "url(" + thumbs[entry.src] + ")" }} />
           <span className={styles.expand} aria-hidden="true">↗</span>
         </button>
         <figcaption className={styles.caption}><span>{String(i + 1).padStart(2, "0")}</span>{entry.caption ?? entry.alt}{entry.crop ? " / DETAIL CROP" : ""}</figcaption>
@@ -38,7 +43,7 @@ export function GalleryViewer({ project }: { project: Project }) {
         <span aria-live="polite">{project.title} / {(index ?? 0)+1} OF {items.length}</span>
         <button onClick={() => dialog.current?.close()}>CLOSE ×</button>
       </div>
-      {item && <div key={index} className={styles.viewer} data-zoom={zoom}
+      {item && <div ref={viewer} key={index} className={styles.viewer} data-zoom={zoom}
         onTouchStart={e => { const t = e.touches[0]; start.current = !zoom && e.touches.length === 1 ? { x:t.clientX, y:t.clientY } : null; }}
         onTouchEnd={e => {
           const origin = start.current; start.current = null;
@@ -47,7 +52,7 @@ export function GalleryViewer({ project }: { project: Project }) {
           if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 1 : -1);
         }}>
         <button onClick={() => setZoom(!zoom)} aria-label={zoom ? "Fit image" : "Enlarge image"}>
-          <Image src={item.src} alt={item.alt} fill unoptimized loading="eager" />
+          <Image src={item.src} alt={item.alt} fill unoptimized loading="eager" style={{ backgroundImage: "url(" + thumbs[item.src] + ")" }} />
         </button>
       </div>}
       <div className={styles.tools}>

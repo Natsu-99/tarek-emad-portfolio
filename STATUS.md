@@ -47,3 +47,5 @@ Hosted accessibility follow-up — The first phone audit caught a mismatch betwe
 7. Navigation — Per-visit positions track About disclosures, Work grid/phase, case scroll and playback time. Paused film elements stay available for reuse across client-side navigation; cover originals can be cached between visits. Added a Back/Forward regression covering both pages, player identity and timestamp.
 
 Hosted media checks — Vercel accessibility, gallery, entry and film passed. Two new checks initially clicked before hydration or sought while only metadata was loaded. After waiting for interactivity and playing the film before seeking, both passed, including Back/Forward, open service, same player and 2.25 s timestamp.
+
+Hosted frame review — 34/34 Vercel tests passed at 670e402. Both recorded visits preserved VIREX playback without a second request on Forward. A slow first poster and a blank frame on the next mobile slide were visible despite those passes. Added small inline copies of each real image and poster and centred zoom.

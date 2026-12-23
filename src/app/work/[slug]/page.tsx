@@ -17,8 +17,16 @@ export default async function ProjectPage({ params }: Props) {
   const project = getProject(slug);
   if (!project) notFound();
   // Paint a small copy of the same frame while the original downloads.
-  const frame = project.cover && await sharp(join(process.cwd(), "public", project.cover))
-    .resize(360, 360, { fit: "inside" }).webp({ quality: 72 }).toBuffer();
-  const still = frame ? "data:image/webp;base64," + frame.toString("base64") : undefined;
-  return <CaseStudy key={slug} project={project} still={still} />;
+  const preview = async (src: string, size: number) => {
+    const frame = await sharp(join(process.cwd(), "public", src))
+      .resize(size, size, { fit: "inside" }).webp({ quality: 72 }).toBuffer();
+    return "data:image/webp;base64," + frame.toString("base64");
+  };
+  const sources = [...new Set(project.gallery.map(item => item.src))];
+  const [still, poster, thumbs] = await Promise.all([
+    project.cover ? preview(project.cover, 360) : undefined,
+    project.poster && project.poster !== project.cover ? preview(project.poster, 480) : undefined,
+    Promise.all(sources.map(async src => [src, await preview(src, 128)] as const)),
+  ]);
+  return <CaseStudy key={slug} project={project} still={still} filmStill={poster ?? still} thumbs={Object.fromEntries(thumbs)} />;
 }

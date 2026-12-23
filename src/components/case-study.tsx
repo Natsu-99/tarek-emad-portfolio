@@ -22,7 +22,7 @@ function Words({ text, statement = false }: { text: string; statement?: boolean 
   return <>{text.split(" ").map((word, index) => <span key={`${index}-${word}`} className={`${styles.word} ${statement && highlighted.has(word) ? styles.keyword : ""}`} data-word>{word}{" "}</span>)}</>;
 }
 
-export function CaseStudy({ project, still }: { project: Project; still?: string }) {
+export function CaseStudy({ project, still, filmStill, thumbs }: { project: Project; still?: string; filmStill?: string; thumbs: Record<string, string> }) {
   const router = useRouter();
   const root = useRef<HTMLDivElement>(null), scroller = useRef<HTMLDivElement>(null), title = useRef<HTMLHeadingElement>(null), progress = useRef<HTMLSpanElement>(null), film = useRef<HTMLVideoElement>(null);
   const pending = useRef(false);
@@ -37,7 +37,13 @@ export function CaseStudy({ project, still }: { project: Project; still?: string
     if (!players.has(project.video)) {
       video.playsInline = true;
       video.preload = "metadata";
-      video.poster = project.poster ?? "";
+      video.poster = filmStill ?? project.poster ?? "";
+      // Upgrade only after the full frame has decoded. Never blank the player.
+      if (project.poster) {
+        const full = new window.Image();
+        full.src = project.poster;
+        void full.decode().then(() => { video.poster = full.src; }).catch(() => {});
+      }
       video.setAttribute("aria-label", project.title + (project.slug === "lucir" ? " build process" : " film"));
       video.src = project.video;
       players.set(project.video, video);
@@ -58,7 +64,7 @@ export function CaseStudy({ project, still }: { project: Project; still?: string
       events.forEach(event => video.removeEventListener(event, update));
       video.pause(); video.remove(); film.current = null;
     };
-  }, [project]);
+  }, [project, filmStill]);
   const workProjects = projects.filter(item => item.slug !== "ai-creation");
   const index = workProjects.findIndex(item => item.slug === project.slug);
   const next = index < 0 ? workProjects[0] : workProjects[(index + 1) % workProjects.length];
@@ -179,7 +185,7 @@ export function CaseStudy({ project, still }: { project: Project; still?: string
           else if (player?.webkitEnterFullscreen) player.webkitEnterFullscreen();
           else setPlayError("Fullscreen is unavailable on this device.");
         }} aria-label="Fullscreen film">FULLSCREEN ↗</button></div>{playError && <p role="status" className={styles.editorialNote}>{playError}</p>}</section>}
-      {!!project.gallery.length && <section className={`${styles.gallery} ${project.slug === "ink-posters" ? styles.inkGallery : ""} ${project.slug === "purrfy" ? styles.purrfyGallery : ""} ${project.slug === "virex" ? styles.virexGallery : ""}`} data-section="gallery" aria-labelledby="gallery-title"><div className={styles.galleryLabel}><h2 id="gallery-title">THE WORK / GALLERY</h2><span>{project.slug === "virex" ? "03 ORIGINALS / 02 DETAILS" : `${String(project.gallery.length).padStart(2, "0")} VIEWS`}</span></div><GalleryViewer project={project} /></section>}
+      {!!project.gallery.length && <section className={`${styles.gallery} ${project.slug === "ink-posters" ? styles.inkGallery : ""} ${project.slug === "purrfy" ? styles.purrfyGallery : ""} ${project.slug === "virex" ? styles.virexGallery : ""}`} data-section="gallery" aria-labelledby="gallery-title"><div className={styles.galleryLabel}><h2 id="gallery-title">THE WORK / GALLERY</h2><span>{project.slug === "virex" ? "03 ORIGINALS / 02 DETAILS" : `${String(project.gallery.length).padStart(2, "0")} VIEWS`}</span></div><GalleryViewer project={project} thumbs={thumbs} /></section>}
       {project.slug === "ai-creation" && <section className={styles.futureWork} aria-labelledby="ai-next-title"><div><span className={styles.sectionLabel}>AI ARCHIVE / OPEN SLOTS</span><h2 id="ai-next-title">THE NEXT<br />DIRECTION.</h2></div><div className={styles.futureSlots}><p>One confirmed campaign. More AI work will appear here when TAREK EMAD supplies it.</p><dl><div><dt>02 / NEXT AI PROJECT</dt><dd>AWAITING OWNER’S WORK</dd></div><div><dt>03 / NEXT AI PROJECT</dt><dd>AWAITING OWNER’S WORK</dd></div></dl></div></section>}
       <footer className={styles.nextSection} aria-label="Browse projects"><div className={styles.projectPanels}>{[{ project: previous, label: "PREVIOUS PROJECT", arrow: "←" }, { project: next, label: "NEXT PROJECT", arrow: "→" }].map(item => <Link key={item.label} href={`/work/${item.project.slug}`} scroll={false} className={styles.nextProject} onClick={event => transitionLink(event, `/work/${item.project.slug}`)}>{item.project.cover && <Image src={item.project.cover} alt="" fill sizes="(max-width: 767px) 100vw, 50vw" className={styles.nextImage} />}<div className={styles.nextShade} /><span className={styles.nextMeta}>{item.label}<span aria-hidden="true">{item.arrow}</span></span><span className={styles.nextTitle}>{item.project.title}</span><span className={styles.nextCategory}>{item.project.category}</span></Link>)}</div><Link href="/work" scroll={false} onClick={event => transitionLink(event, "/work")} className={styles.allWork}>ALL WORK <span aria-hidden="true">↗</span></Link></footer>
     </div>
