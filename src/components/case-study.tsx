@@ -64,7 +64,7 @@ export function CaseStudy({ project, still, filmStill, thumbs }: { project: Proj
         video.preload = "auto";
         nearby.disconnect();
       }
-    }, { root: scroller.current, rootMargin: "0px 0px 80%" });
+    }, { root: scroller.current, rootMargin: "0px 80% 80% 0px" });
     nearby.observe(video);
     const firstFrame = requestAnimationFrame(update);
     return () => {
@@ -121,8 +121,8 @@ export function CaseStudy({ project, still, filmStill, thumbs }: { project: Proj
     const controls = [...article.querySelectorAll<HTMLButtonElement>("[data-jump]")];
     const updateProgress = () => {
       const ratio = Math.max(0, Math.min(1, scroll.scrollTop / Math.max(1, scroll.scrollHeight - scroll.clientHeight)));
-      const edge = scroll.scrollTop + scroll.clientHeight * .36;
-      const active = chapters.filter(section => section.offsetTop <= edge).at(-1) ?? chapters[0];
+      const edge = scroll.scrollTop + (chapters[0].dataset.cameraStart ? scroll.clientWidth : scroll.clientHeight) * .36;
+      const active = chapters.filter(section => Number(section.dataset.cameraStart ?? section.offsetTop) <= edge).at(-1) ?? chapters[0];
       controls.forEach(button => {
         if (button.dataset.jump === active.dataset.section) button.setAttribute("aria-current", "location");
         else button.removeAttribute("aria-current");
@@ -130,18 +130,20 @@ export function CaseStudy({ project, still, filmStill, thumbs }: { project: Proj
       window.dispatchEvent(new CustomEvent("portfolio:reading-scroll", { detail: ratio }));
       if (progress.current) progress.current.style.transform = (window.innerWidth < 768 ? "scaleX(" : "scaleY(") + ratio + ")";
     };
+    scroll.addEventListener("camera:measure", updateProgress);
     scroll.addEventListener("scroll", updateProgress, { passive: true });
     const resize = new ResizeObserver(updateProgress);
     resize.observe(scroll);
     const focus = requestAnimationFrame(() => { title.current?.focus({ preventScroll: true }); updateProgress(); });
-    return () => { save(); cancelAnimationFrame(focus); resize.disconnect(); scroll.removeEventListener("scroll", updateProgress); };
+    return () => { save(); cancelAnimationFrame(focus); resize.disconnect(); scroll.removeEventListener("camera:measure", updateProgress); scroll.removeEventListener("scroll", updateProgress); };
   }, [project.slug, project.title]);
 
   const jump = (section: string) => {
     const target = root.current?.querySelector<HTMLElement>(`[data-section="${section}"]`);
     if (!target || !scroller.current) return;
     if (section === "film" && film.current) film.current.preload = "auto";
-    scroller.current.scrollTo({ top: target.offsetTop, behavior: reducedMotion() ? "instant" : "smooth" });
+    const top = Number(target.dataset.cameraStart ?? target.offsetTop);
+    scroller.current.scrollTo({ top, behavior: reducedMotion() || Math.abs(scroller.current.scrollTop-top)>scroller.current.clientWidth*.8 ? "instant" : "smooth" });
   };
   const play = async () => {
     if (!film.current) return;
@@ -161,7 +163,7 @@ export function CaseStudy({ project, still, filmStill, thumbs }: { project: Proj
     </div>
     <nav className={styles.rail} aria-label="Case study sections"><div className={styles.progress}><span ref={progress} /></div>{sections.map(section => <button key={section.id} data-jump={section.id} onClick={() => jump(section.id)}>{section.label}</button>)}</nav>
     <div ref={scroller} className={styles.scroller} id="case-scroll" role="region" tabIndex={0} aria-label={`${project.title} case study content`}>
-      <Reel kind={project.slug} />
+      <Reel kind={project.slug}>
       <section className={`${styles.cover} ${!project.cover ? styles.typeCover : ""}`} data-section="cover">
         <div data-reel="image" className={styles.coverMedia}>
         {project.cover ? <Image src={project.cover} alt={project.title + " — " + project.category.toLowerCase()} fill unoptimized preload fetchPriority="high"
@@ -189,6 +191,7 @@ export function CaseStudy({ project, still, filmStill, thumbs }: { project: Proj
       {!!project.gallery.length && <section className={`${styles.gallery} ${project.slug === "ink-posters" ? styles.inkGallery : ""} ${project.slug === "purrfy" ? styles.purrfyGallery : ""} ${project.slug === "virex" ? styles.virexGallery : ""}`} data-section="gallery" aria-labelledby="gallery-title"><div data-reel="line" className={styles.galleryLabel}><h2 id="gallery-title">THE WORK / GALLERY</h2><span>{project.slug === "virex" ? "03 ORIGINALS / 02 DETAILS" : `${String(project.gallery.length).padStart(2, "0")} VIEWS`}</span></div><GalleryViewer project={project} thumbs={thumbs} /></section>}
       {project.slug === "ai-creation" && <section className={styles.futureWork} aria-labelledby="ai-next-title"><div><span className={styles.sectionLabel}>AI ARCHIVE / OPEN SLOTS</span><h2 id="ai-next-title">THE NEXT<br />DIRECTION.</h2></div><div className={styles.futureSlots}><p>One confirmed campaign. More AI work will appear here when TAREK EMAD supplies it.</p><dl><div><dt>02 / NEXT AI PROJECT</dt><dd>AWAITING OWNER’S WORK</dd></div><div><dt>03 / NEXT AI PROJECT</dt><dd>AWAITING OWNER’S WORK</dd></div></dl></div></section>}
       <footer className={styles.nextSection} aria-label="Browse projects"><div data-reel="image" className={styles.projectPanels}>{[{ project: previous, label: "PREVIOUS PROJECT", arrow: "←" }, { project: next, label: "NEXT PROJECT", arrow: "→" }].map(item => <Link key={item.label} href={`/work/${item.project.slug}`} scroll={false} className={styles.nextProject} onClick={event => transitionLink(event, `/work/${item.project.slug}`)}>{item.project.cover && <Image src={item.project.cover} alt="" fill sizes="(max-width: 767px) 100vw, 50vw" className={styles.nextImage} />}<div className={styles.nextShade} /><span className={styles.nextMeta}>{item.label}<span aria-hidden="true">{item.arrow}</span></span><span className={styles.nextTitle}>{item.project.title}</span><span className={styles.nextCategory}>{item.project.category}</span></Link>)}</div><Link href="/work" scroll={false} onClick={event => transitionLink(event, "/work")} className={styles.allWork}>ALL WORK <span aria-hidden="true">↗</span></Link></footer>
+      </Reel>
     </div>
   </div>;
 }

@@ -77,3 +77,5 @@ Idle · The 23 existing phrases now type out over travelling file tabs, fading l
 B1 · Added a shared native-scroll reel: per-page moving world atmospheres, transform/opacity-only title/image/line motion, masked image parallax, and glow restored on About and case display type. Key handlers bind in layout before paint and transitions remain fast. Reduced-motion removes the transforms.
 
 About · All seven project names and short briefs in Work order, no project links in the list. Reserve space for the labelled rail, portrait and code. Keep service examples expandable and focusable. Hosted verification follows the camera integration.
+
+Camera · Wheel, keyboard and touch drive the same rightward camera. Content taller than the available frame has room to read, with rail anchors, native history and a vertical reduced-motion path. Keep unshipped review drafts out of the TypeScript build. Home recordings on Vercel desktop and Render 390×844 show Enter/tap activation, 279/287 ms tear, playing audio, no cards, hold/release, 45.16/45.09 s idle and no repeat gate.

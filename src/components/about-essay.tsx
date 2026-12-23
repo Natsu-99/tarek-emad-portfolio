@@ -126,28 +126,29 @@ export function AboutEssay() {
     const requestUpdate = () => { if (!frame) frame = requestAnimationFrame(update); };
     const measure = () => {
       const origin = scroller.getBoundingClientRect().top - scroller.scrollTop;
-      starts = sections.map(section => section.getBoundingClientRect().top - origin);
+      starts = sections.map(section => Number(section.dataset.cameraStart ?? (section.getBoundingClientRect().top - origin)));
       range = scroller.scrollHeight - scroller.clientHeight;
-      readingEdge = Math.min(300, Math.max(150, scroller.clientHeight * .35));
+      readingEdge = sections[0].dataset.cameraStart ? scroller.clientWidth * .4 : Math.min(300, Math.max(150, scroller.clientHeight * .35));
       previous = -1;
       requestUpdate();
     };
     const resize = new ResizeObserver(measure);
     resize.observe(scroller);
     sections.forEach(section => resize.observe(section));
+    scroller.addEventListener("camera:measure", measure);
     scroller.addEventListener("scroll", requestUpdate, { passive: true });
     measure();
     return () => {
       save();
       cancelAnimationFrame(frame);
       resize.disconnect();
+      scroller.removeEventListener("camera:measure", measure);
       scroller.removeEventListener("scroll", requestUpdate);
       window.dispatchEvent(new CustomEvent("portfolio:reading-scroll", { detail: 0 }));
     };
   }, []);
 
   return <div ref={root} id="about-scroll" role="region" className={styles.scroller} tabIndex={0} aria-label="About TAREK EMAD" data-reading="about">
-    <Reel kind="about" />
     <nav className={styles.rail} aria-label="About sections" data-reading-rail>
       <div className={styles.progress} aria-hidden="true"><span data-current-section>THE PRACTICE</span><span data-reading-progress>00%</span><i data-reading-track /></div>
       <div className={styles.railLinks}>{sectionRail.map(([id, label], index) => <a key={id} href={"#" + id} data-section-link data-active={index === 0} aria-label={"0" + (index + 1) + " / " + label} onClick={event => {
@@ -156,15 +157,16 @@ export function AboutEssay() {
         const section = scroller?.querySelector<HTMLElement>("#" + id);
         if (!section || !scroller) return;
         const top = section.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop;
-        const target = index === 0 ? 0 : Math.max(0, top - parseFloat(getComputedStyle(scroller).scrollPaddingTop));
+        const target = section.dataset.cameraStart ? Number(section.dataset.cameraStart) : index === 0 ? 0 : Math.max(0, top - parseFloat(getComputedStyle(scroller).scrollPaddingTop));
         // Native wheel/touch scrolling is never intercepted. Avoid long animated rail jumps.
         const near = Math.abs(target - scroller.scrollTop) < scroller.clientHeight * .6;
         scroller.scrollTo({ top: target, behavior: near && !reducedMotion() ? "smooth" : "instant" });
       }}><span aria-hidden="true">0{index + 1} /</span><span aria-hidden="true">{label}</span></a>)}</div>
     </nav>
+    <Reel kind="about">
     <article className={styles.essay} data-practice-essay>
-      <p className={styles.roleLine} data-practice-role>{ROLE_LINE}</p>
       {chapters.map((chapter, index) => <section key={chapter.id} id={chapter.id} data-chapter>
+        {index === 0 && <p className={styles.roleLine} data-practice-role>{ROLE_LINE}</p>}
         <Kicker index={index} />
         <div className={styles.stage}>
           <Title lines={chapter.lines} first={index === 0} />
@@ -217,5 +219,6 @@ export function AboutEssay() {
         <div className={styles.actions}><Link href="/getintouch">GET IN TOUCH <span aria-hidden="true">↗</span></Link><Link href="/work">SEE THE WORK <span aria-hidden="true">↗</span></Link></div>
       </section>
     </article>
+    </Reel>
   </div>;
 }

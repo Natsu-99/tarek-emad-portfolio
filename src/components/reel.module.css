@@ -14,3 +14,14 @@
 @keyframes roll{from{transform:translate3d(-9vw,-12%,0) rotate(-16deg)}to{transform:translate3d(-26vw,16%,0) rotate(43deg)}}
 @media(max-width:767px){.world>div{width:95vmin;left:26%;top:27%}.world[data-world=about]>div{width:142vmin}.world i:nth-child(even){display:none}}
 @media(prefers-reduced-motion:reduce){.world>div{animation:none}}
+
+.runway[data-travel]{--above:0px;--gutter:0px;--far:0px;padding-top:var(--above);overflow-anchor:none}
+.runway[data-travel] [data-camera-window]{position:sticky;top:var(--above);margin-inline:var(--gutter) var(--far);height:calc(var(--window-height) - var(--above));overflow:clip;container-type:size}
+.runway[data-travel] [data-camera-track]{position:relative;display:flex;align-items:flex-start;width:max-content;height:100%;will-change:transform}
+.runway[data-travel] [data-practice-essay]{display:contents}
+.runway[data-travel] :is([data-camera-track],[data-practice-essay])>:is(section,footer){position:relative;flex:none;width:100cqw;box-sizing:border-box;align-self:safe center}
+:global(#about-scroll) .runway[data-travel]{--above:100px;--far:calc(var(--rail-width) + max(55px, 3.6vw) + 1vw);--gutter:2vw}
+:global(#about-scroll) .runway[data-travel] [data-practice-essay]>section[id]{padding:18px 3.8cqw 24px;min-height:0;max-width:none;align-self:safe center}
+:global(#case-scroll) .runway[data-travel]{--gutter:max(175px,11vw);--far:3.6vw}
+@media(max-width:1250px),(max-height:620px){:global(#about-scroll) .runway[data-travel]{--above:125px;--far:2vw}}
+@media(max-width:767px){:global(#about-scroll) .runway[data-travel]{--above:116px}:global(#case-scroll) .runway[data-travel]{--gutter:0px;--far:0px}}
