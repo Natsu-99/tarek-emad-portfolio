@@ -57,10 +57,19 @@ export const projects: Project[] = [
     ],
   },
   {
-    slug: "subsc", title: "SUBSC", category: "3D WEB EXPERIENCE", place: "subsc.tech", year: "2025–2026", role: "Founder, design direction", status: "DESIGN DIRECTION / PREVIEW",
-    statement: "A subscriptions store rebuilt as a 3D film you scroll through — a robot guide, seven product worlds, one continuous road.",
-    story: "subsc sells AI, design and productivity subscriptions on the customer's own account. The new site turns the catalogue into a journey: a mascot robot walks a road through a colour world per product, logos orbit in 3D, and the store itself lives inside the world. Built as a portfolio piece as much as a store — proof that commerce can feel like cinema.",
-    table: [{ label: "TYPE", value: "3D web experience & brand" }, { label: "PLACE", value: "subsc.tech" }, { label: "YEAR", value: "2025–2026" }, { label: "ROLE", value: "Founder, design direction" }], gallery: [],
+    slug: "subsc", title: "SUBSC", category: "WEB DESIGN & E-COMMERCE", place: "subsc.tech", year: "2025–2026", role: "Founder, design direction",
+    cover: "/portfolio/subsc-cover.jpg", video: "/portfolio/subsc-storefront.mp4", poster: "/portfolio/subsc-cover.jpg", filmSeconds: 13, videoLabel: "LIVE STOREFRONT",
+    statement: "One storefront, two reading directions. A robot waves you in, and a row of tickets opens up the catalogue.",
+    story: "I founded SUBSC to sell subscriptions to AI, design and productivity tools. In Arabic, the offer starts on the right. Switch to English and the layout reverses. On a phone, you can swipe through the passes or go straight to search and filters. These are captures of the live store.",
+    table: [{ label: "TYPE", value: "E-commerce & web design" }, { label: "SITE", value: "subsc.tech" }, { label: "YEAR", value: "2025–2026" }, { label: "ROLE", value: "Founder, design direction" }],
+    gallery: [
+      { src: "/portfolio/subsc-cover.jpg", alt: "SUBSC Arabic storefront with a waving robot and four floating tool tickets" },
+      { src: "/portfolio/subsc-english.jpg", alt: "English storefront with the hero copy and robot in reversed positions" },
+      { src: "/portfolio/subsc-tickets.jpg", alt: "Featured passes carousel showing illustrated subscription tickets" },
+      { src: "/portfolio/subsc-catalog.jpg", alt: "Search, category filters and subscription cards on the desktop storefront" },
+      { src: "/portfolio/subsc-mobile.jpg", alt: "Arabic mobile storefront with a menu, shopping cart and mascot below the main action" },
+      { src: "/portfolio/subsc-mobile-tickets.jpg", alt: "Touchscreen view of the horizontal ticket picker below the mascot" },
+    ],
   },
   {
     slug: "house-of-hor", title: "HOUSE OF HOR", category: "WEB DESIGN", place: "Egypt", year: "2025", role: "Design & build",

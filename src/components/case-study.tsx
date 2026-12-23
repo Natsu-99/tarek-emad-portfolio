@@ -28,7 +28,7 @@ export function CaseStudy({ project, still, filmStill, thumbs }: { project: Proj
   const [playing, setPlaying] = useState(false), [playError, setPlayError] = useState("");
   const [duration, setDuration] = useState(project.filmSeconds ?? 0), [currentTime, setCurrentTime] = useState(0), [muted, setMuted] = useState(false);
   const screen = useRef<HTMLDivElement>(null);
-  // Retain just the three known film elements, never an unbounded set of URLs.
+  // Retain only the known film elements, never an unbounded set of URLs.
   // Reattaching a paused player keeps its buffer and avoids assigning src again.
   useLayoutEffect(() => {
     if (!project.video || !screen.current) return;
@@ -178,7 +178,6 @@ export function CaseStudy({ project, still, filmStill, thumbs }: { project: Proj
         <h2 data-reel="title" className={styles.statement} data-illuminate><Words text={project.statement} statement /></h2>
         <div className={styles.details}><dl className={styles.table}>{project.table.map(row => <div data-reel="line" key={row.label}><dt>{row.label}</dt><dd>{row.value}</dd></div>)}</dl><p data-reel="copy" className={styles.story} data-illuminate><Words text={project.story} /></p></div>
         {launchUrl && <a href={launchUrl} target="_blank" rel="noopener noreferrer" className={styles.launchPanel} data-cursor="LAUNCH"><span>LAUNCH WEBSITE<small>{new URL(launchUrl).hostname}</small></span><span aria-hidden="true">↗</span></a>}
-        {project.slug === "subsc" && <p className={styles.editorialNote}>A look at the design direction. The complete visual story follows the site launch.</p>}
       </section>
       {project.video && <section className={styles.filmSection} data-section="film" aria-labelledby="film-title"><div data-reel="line" className={styles.filmLabel}><h2 id="film-title">{project.slug === "lucir" ? "THE PROCESS" : "IN MOTION"}</h2><span>{project.videoLabel} / {clock(duration)}</span></div><div className={`${styles.videoFrame} ${project.portraitVideo ? styles.portraitVideo : ""}`}><div className={styles.screen} ref={screen} onClick={() => playing ? film.current?.pause() : void play()} />{!playing && <span className={styles.playIcon} aria-hidden="true">▷</span>}</div><div className={styles.filmControls} aria-label="Film playback controls"><button onClick={() => playing ? film.current?.pause() : void play()} aria-label={playing ? "Pause film" : "Play film"}>{playing ? "PAUSE" : "PLAY"}</button><span className={styles.filmTime} aria-live="off">{clock(currentTime)} / {duration > 0 ? clock(duration) : "—"}</span><input className={styles.filmSeek} aria-label="Film progress" type="range" min={0} max={duration || 1} step={0.1} value={currentTime} disabled={!duration} onChange={event => { if (film.current) { film.current.currentTime = Number(event.currentTarget.value); setCurrentTime(Number(event.currentTarget.value)); } }} /><button onClick={() => { if (film.current) film.current.muted = !film.current.muted; }} aria-label={muted ? "Unmute film" : "Mute film"}>{muted ? "UNMUTE" : "MUTE"}</button><button onClick={() => {
           const player = film.current as (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null;

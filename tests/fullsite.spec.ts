@@ -7,7 +7,7 @@ const projectCases = [
   { slug: "virex", title: "VIREX", statement: "Egyptian street calligraphy", video: true, gallery: true },
   { slug: "ai-creation", title: "AI CREATION", statement: "AI-directed fashion", video: false, gallery: true },
   { slug: "purrfy", title: "PURRFY", statement: "A cookie brand built like a character", video: false, gallery: true },
-  { slug: "subsc", title: "SUBSC", statement: "A subscriptions store rebuilt as a 3D film", video: false, gallery: false },
+  { slug: "subsc", title: "SUBSC", statement: "One storefront, two reading directions", video: true, gallery: true },
   { slug: "house-of-hor", title: "HOUSE OF HOR", statement: "Luxury cars, Egyptian soul", video: true, gallery: false },
   { slug: "lucir", title: "LUCÍR", statement: "An editorial fashion house online", video: true, gallery: false },
   { slug: "ink-posters", title: "INK & POSTERS", statement: "Ten ink pieces, one hand", video: false, gallery: true },
@@ -85,9 +85,9 @@ test("the work cylinder exposes the seven owner-pack titles in order", async ({ 
   await expect(page.locator('[data-wrapped-row]')).toHaveText("LUCÍR");
   await expect(page.getByTestId('work-cylinder').getByRole('link')).toHaveCount(7);
   const covers = page.getByTestId('work-preview').locator('img');
-  expect(await covers.evaluateAll(images => images.filter(image =>
+  await expect.poll(() => covers.evaluateAll(images => images.filter(image =>
     image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0
-  ).length)).toBe(5);
+  ).length)).toBe(6);
   await page.locator('a[data-project=virex]').hover();
   const preview = page.getByTestId('work-preview');
   await expect(preview.locator('img[data-active=true]')).toBeVisible();
@@ -223,7 +223,7 @@ test("touch selects a project before opening its study", async ({ browser }) => 
 });
 
 for (const project of projectCases) {
-  test(`${project.title} has an addressable, honest study using only pack media`, async ({ page }) => {
+  test(`${project.title} has an addressable, honest study using verified media`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     const errors: string[] = [];
     page.on("pageerror", error => errors.push(error.message));
@@ -243,7 +243,11 @@ for (const project of projectCases) {
       await expect(page.locator("#film-title + span")).toHaveText("WEBSITE WALKTHROUGH / 01:12");
       await expect.poll(() => page.locator("video").evaluate(video => (video as HTMLVideoElement).duration)).toBeCloseTo(1739 / 24, 3);
     }
-    if (project.slug === "subsc") await expect(page.getByText("DESIGN DIRECTION / PREVIEW", { exact: true })).toBeVisible();
+    if (project.slug === "subsc") {
+      await expect(page.locator("[data-gallery-reveal]")).toHaveCount(6);
+      await expect(page.locator("video")).toHaveAttribute("src", "/portfolio/subsc-storefront.mp4");
+      await expect(page.locator('#case-scroll a[href="https://subsc.tech"]')).toBeVisible();
+    }
     if (project.slug === "ui-ux-lab") {
       await expect(page.getByText("STUDY IN PROGRESS", { exact: true })).toBeVisible();
       await expect(page.locator('[data-section="cover"] img')).toHaveCount(0);
