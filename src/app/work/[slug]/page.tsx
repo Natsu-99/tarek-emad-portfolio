@@ -1,3 +1,5 @@
+import { join } from "node:path";
+import sharp from "sharp";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CaseStudy } from "@/components/case-study";
@@ -14,5 +16,9 @@ export default async function ProjectPage({ params }: Props) {
   const { slug } = await params;
   const project = getProject(slug);
   if (!project) notFound();
-  return <CaseStudy key={slug} project={project} />;
+  // Paint a small copy of the same frame while the original downloads.
+  const frame = project.cover && await sharp(join(process.cwd(), "public", project.cover))
+    .resize(360, 360, { fit: "inside" }).webp({ quality: 72 }).toBuffer();
+  const still = frame ? "data:image/webp;base64," + frame.toString("base64") : undefined;
+  return <CaseStudy key={slug} project={project} still={still} />;
 }

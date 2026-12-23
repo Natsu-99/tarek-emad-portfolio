@@ -126,3 +126,20 @@
  .logoProject .coverImage{padding:82px 0 24px;object-position:center}
 }
 @media(prefers-reduced-motion:reduce){.scroller{scroll-behavior:auto}.word{color:#f4f1ea}.coverImage,.nextImage{will-change:auto}.case{opacity:1!important;filter:none!important;transform:none!important}.galleryImage{transform:none!important}.scrollCaret{animation:none}.filmSeek{transition:none}}
+/* Full uncropped originals and film stills share the same painted box. */
+.case .coverMedia .coverImage {padding:0; background:center / contain no-repeat; object-position:center; will-change:auto}
+.case .coverMedia .coverShade {background:none}
+.case:not([data-project="ai-creation"]) .coverMedia {height:clamp(270px,54svh,760px); min-height:0}
+.case .coverMeta {top:158px;left:var(--margin);max-width:18vw}
+.case .typeWorld>span {color:#f4f1ea85}
+@media(max-width:1050px){
+ .case .cover {display:flex; flex-direction:column; min-height:auto; padding-top:148px}
+ .case .coverMeta {position:static; order:-1; max-width:none; padding:6px var(--margin) 16px; flex-flow:row wrap; gap:6px 18px;align-items:baseline}
+ .case .coverIndex {margin:0}
+ .case:not([data-project="ai-creation"]) .coverMedia {height:clamp(220px,45svh,540px)}
+}
+@media(max-width:767px){
+ .case .coverMeta {padding-inline:23px}
+ .case[data-project="virex"] .coverMedia {height:66.666vw}
+ .case[data-project="purrfy"] .coverMedia {height:min(100vw,55svh)}
+}

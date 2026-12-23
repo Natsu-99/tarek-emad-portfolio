@@ -10,6 +10,8 @@ export type Project = {
   cover?: string;
   video?: string;
   videoLabel?: string;
+  poster?: string;
+  filmSeconds?: number;
   portraitVideo?: boolean;
   statement: string;
   story: string;
@@ -24,7 +26,7 @@ export type Project = {
 export const projects: Project[] = [
   {
     slug: "virex", title: "VIREX", category: "FASHION DESIGN & FILM", place: "Cairo, Egypt", year: "2026", role: "Strategy, planning & collection design",
-    cover: portfolioAssets.virex.cover, video: portfolioAssets.virex.film, videoLabel: "STREET FILM / 00:06",
+    cover: portfolioAssets.virex.cover, video: portfolioAssets.virex.film, videoLabel: "STREET FILM", poster: "/portfolio/virex-poster.jpg", filmSeconds: 6.5,
     statement: "Egyptian street calligraphy that left the screen, got printed on a shirt, painted on a café wall, and walked the night streets of Cairo.",
     story: "A full summer season with Egyptian streetwear label VIREX. The hero piece took a line of Egyptian street poetry — «كان هزار بسيط، كان حقد مدفون، ولكن العيون فضاحة» — and set it in bold Arabic calligraphy. It lived as a t-shirt, then as a mural in an old Cairo café («حكايات من الشارع»), then on bodies in the street at night. Around it: seniors tees, match-day tees, wide-leg sets. My role sits above the pieces: I set the brand's strategy and season plan, and I design the collections themselves — summer and winter.",
     table: [
@@ -62,14 +64,14 @@ export const projects: Project[] = [
   },
   {
     slug: "house-of-hor", title: "HOUSE OF HOR", category: "WEB DESIGN", place: "Egypt", year: "2025", role: "Design & build",
-    cover: portfolioAssets.houseOfHor.logo, coverMode: "contain", video: portfolioAssets.houseOfHor.film, videoLabel: "WEBSITE WALKTHROUGH", portraitVideo: true,
+    cover: "/portfolio/hor-poster.jpg", poster: "/portfolio/hor-poster.jpg", filmSeconds: 1739 / 24, coverMode: "contain", video: portfolioAssets.houseOfHor.film, videoLabel: "WEBSITE WALKTHROUGH", portraitVideo: true,
     statement: "Luxury cars, Egyptian soul: a dark, gold-trimmed digital showroom under the eye of Horus.",
     story: "House of HOR is an Egyptian luxury car brand. The site pairs deep green and gold with the Horus falcon mark — a showroom that feels like a private salon, not a listings page.",
     table: [{ label: "TYPE", value: "Web design" }, { label: "PLACE", value: "Egypt" }, { label: "YEAR", value: "2025" }, { label: "ROLE", value: "Design & build" }], gallery: [],
   },
   {
     slug: "lucir", title: "LUCÍR", category: "FASHION WEB DESIGN", place: "Cairo", year: "2025", role: "Design & build",
-    cover: portfolioAssets.lucir.logo, coverMode: "contain", video: portfolioAssets.lucir.process, videoLabel: "BUILD PROCESS / 02:06", portraitVideo: true,
+    cover: "/portfolio/lucir-poster.jpg", poster: "/portfolio/lucir-poster.jpg", filmSeconds: 126.458333, coverMode: "contain", video: portfolioAssets.lucir.process, videoLabel: "BUILD PROCESS", portraitVideo: true,
     statement: "An editorial fashion house online: six looks, two languages, one cover-story rhythm.",
     story: 'lucír is a Cairo fashion label. The site is built like a magazine — Cover, Collection, Campaign, Archive — presenting the SS26 collection "The Heroines" in Arabic and English with editorial typography and full-bleed imagery.',
     table: [{ label: "TYPE", value: "Fashion web design" }, { label: "PLACE", value: "Cairo" }, { label: "YEAR", value: "2025" }, { label: "ROLE", value: "Design & build" }], gallery: [],

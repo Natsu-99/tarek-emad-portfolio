@@ -110,16 +110,6 @@
   background: #090807;
   isolation: isolate;
 }
-.experience [data-project="ai-creation"] [data-section="cover"] > div:first-child::before {
-  content: "";
-  position: absolute;
-  z-index: 0;
-  inset: -16px;
-  background: url("/portfolio/03-ai-fashion-pyramids.jpg") center 43% / cover no-repeat;
-  filter: blur(22px) saturate(.8);
-  opacity: .32;
-  transform: scale(1.04);
-}
 .experience [data-project="ai-creation"] [data-section="cover"] > div:first-child > img {
   z-index: 1;
   object-fit: contain;
