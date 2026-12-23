@@ -152,7 +152,7 @@ export function AboutEssay() {
         event.preventDefault();
         const section = root.current?.querySelector<HTMLElement>(`#${id}`);
         if (section) root.current?.scrollTo({ top: Math.max(0, section.offsetTop - (innerWidth <= 1250 ? 132 : 92)), behavior: reducedMotion() ? "instant" : "smooth" });
-      }}><span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span><span className="reading-rail-name" aria-hidden="true">{label}</span></a>)}</div>
+      }}><span aria-hidden="true">{String(index + 1).padStart(2, "0")} /</span><span className="reading-rail-name" aria-hidden="true">{label}</span></a>)}</div>
     </nav>
     <article className={styles.essay} data-practice-essay>
       <p className={styles.roleLine} data-practice-role>{ROLE_LINE}</p>

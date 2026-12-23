@@ -41,3 +41,5 @@ Strengthening · 15 December 2026
 5. About — Shared rail/kicker labels, separate Projects waypoint, progress from measured section bounds, compact continuous sections and space reserved above the footer. Four keyboard/touch disclosures link to real campaign, website, film and identity examples. Vercel 2468c52 replay passed 10/10, including four pushes 125 ms apart and inertia with reverse jitter.
 
 6. Cases — Replaced static frames with a modal viewer, swipe/arrow browsing, zoom and focus return. A single custom playback bar supports seeking, sound and fullscreen. Added active chapter indicators and next-case shortcuts, limited reveal distance and reserved header/footer space on wide and narrow screens.
+
+Hosted accessibility follow-up — The first phone audit caught a mismatch between the visible rail and its accessible names. Made the number/label separator visible. First focused Vercel run: 5/7; VIREX was also waiting for hydration, before any film interaction.
