@@ -144,12 +144,13 @@ test("reduced motion resolves text, holds a static world, and disables idle diss
 
 test("gate, keyboard navigation and privacy dialog pass accessibility scans", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.clock.install({ time: new Date("2026-12-15T10:00:00Z") });
-  await page.clock.pauseAt(new Date("2026-12-15T10:00:01Z"));
+  // Keep the server-rendered intro on screen without freezing Axe timers.
+  await page.route("**/_next/static/**/*.js*", route => route.abort());
   await page.goto("/", {waitUntil:"domcontentloaded"});
   await expect(page.locator(".gate-enter")).toBeEnabled();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-  await page.clock.resume();
+  await page.unrouteAll();
+  await page.reload({waitUntil: "domcontentloaded"});
   await enterIfNeeded(page);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await page.getByRole("button", { name: "PRIVACY" }).focus();

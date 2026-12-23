@@ -57,3 +57,5 @@ Render first suite: 31/34. Home navigation and the social image each exceeded 40
 ## Level-up
 
 A1 · The first Home intro is interactive as soon as the client is ready and dismisses automatically. Enter or Escape skips it. A local flag suppresses repeat intros across tabs; arriving from inside the site also bypasses the gate. Music now starts only from Sound. Updated the gate and audio specifications to cover both paths. Baseline /missing → Work succeeded on both hosts; Render returned 503 for two initial phone visits. Hosted verification pending.
+
+A1 hosted QA · Vercel 7/8 first pass. Holding the virtual clock also held Axe timers. The corrected check holds only page scripts for the intro scan, then reloads for keyboard and privacy. Passed in isolation on Vercel (3.4s).
