@@ -226,7 +226,11 @@ export function Experience({ children }: { children: React.ReactNode }) {
     const url = new URL(anchor.href); if (url.origin !== location.origin || url.hash || url.pathname === pathname) return;
     if (pathname.startsWith("/work/") && url.pathname === "/work" && anchor.closest("header")) { event.preventDefault(); window.dispatchEvent(new Event("portfolio:close-study")); return; }
     if (pathname.startsWith("/work") && url.pathname.startsWith("/work")) return;
-    if (document.querySelector(".not-found")) return; // Let Link recover from unknown paths.
+    if (document.querySelector(".not-found")) {
+      event.preventDefault();
+      window.location.assign(url.href);
+      return;
+    }
     event.preventDefault(); if (pending.current) return;
     pending.current = true; setIdle(false); if (root.current) root.current.dataset.transitioning = "true"; router.prefetch(url.pathname);
     router.push(url.pathname, { scroll: false });

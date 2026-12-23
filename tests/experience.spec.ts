@@ -246,3 +246,9 @@ test("share metadata resolves to a real 1200×630 PNG", async ({ page, request }
   expect(png.readUInt32BE(16)).toBe(1200);
   expect(png.readUInt32BE(20)).toBe(630);
 });
+test("Work recovers from a missing portfolio URL", async ({page}) => {
+  expect((await page.goto("/missing-study", {waitUntil:"domcontentloaded"}))!.status()).toBe(404);
+  await page.getByRole("navigation").getByRole("link", {name:"WORK"}).click();
+  await expect(page).toHaveURL(/\/work$/);
+  await expect(page.getByTestId("work-cylinder")).toBeVisible();
+});

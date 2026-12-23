@@ -63,3 +63,5 @@ A1 hosted QA · Vercel 7/8 first pass. Holding the virtual clock also held Axe t
 A2 · Camera-linked syntax, typing file tabs, vector handles, floating tools and moving paths frame the headline. Added a Work CTA and three direct illustrated entrances. Breathe uses pointer capture with no selection, drag distance and cancel/blur cleanup. Motion pauses in idle and respects reduced motion.
 
 A3 · Increased chrome contrast and type, removed navigation scramble and the delayed router callback, offset the cursor over actions and moved phone side controls into the footer. Not-found uses normal Link recovery, with a direct Work action.
+
+A hosted review · Vercel desktop and Render 390×844 Home recorded; both returned 200, hold selected zero text. Offset the phone tab, corrected the INK reference number and use document navigation on 404 after the Vercel check remained on /missing at 800 ms. Added a destination assertion.

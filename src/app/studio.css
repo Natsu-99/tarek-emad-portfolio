@@ -40,7 +40,7 @@
 .orbit-glyph{font-size:clamp(22px,2.6vw,57px);opacity:.55;animation:fly 11s linear infinite;translate:calc(var(--camera-x)*-3vw) calc(var(--camera-y)*-4vh)}
 .orbit-glyph:nth-child(even){color:#ddc9b9;font-size:clamp(16px,1.45vw,32px)}
 .orbit-code,.orbit-tools,.orbit-vector{animation:drift 9s ease-in-out alternate infinite;translate:calc(var(--camera-x)*2vw) calc(var(--camera-y)*2vh)}
-.orbit-code{top:24%;left:5%;transform-origin:left;color:#e8dfd2;font-size:clamp(11px,.88vw,18px)}
+.orbit-code{top:24%;left:2.5%;transform-origin:left;color:#e8dfd2;font-size:clamp(11px,.69vw,14px)}
 .orbit-code span{border-top:1px solid #ff6336;background:#221916;display:inline-block;padding:3px 9px;margin-bottom:6px}
 .orbit-code i{color:#9b8e85;margin-right:1ch;font-style:normal}.orbit-code b,.orbit-tools b{color:#ff7045}
 .orbit-code code{display:block;white-space:pre;overflow:hidden;font:inherit;animation:type-fragment 2.6s steps(33) both}
@@ -61,7 +61,7 @@
  .poster .headline-perspective{top:27%;left:5%;width:87%}.poster .poster-headline{font-size:clamp(34px,min(11vw,6svh),66px);line-height:1.02}
  .poster .headline-line:nth-child(2){margin-left:19%}.poster .headline-line:nth-child(3){margin-left:5%}.poster .headline-plane{transform:none}
  .poster .breathe-control{bottom:auto;top:45%;font-size:11px}.poster .intro{bottom:auto;top:52%;left:var(--margin);width:85%}.poster .intro p{font-size:clamp(15px,4vw,20px)}
- .orbit-code{top:12%;left:63%;font-size:10px}.orbit-code code{display:none}.orbit-vector{top:44%;right:14%;width:23vw}.orbit-grid{height:23%;top:25%;width:115vw;left:-8vw}.orbit-grid i:nth-child(even),.orbit-glyph:nth-child(3n){display:none}
+ .orbit-code{top:9%;left:66%;font-size:10px}.orbit-code code{display:none}.orbit-vector{top:44%;right:14%;width:23vw}.orbit-grid{height:23%;top:25%;width:115vw;left:-8vw}.orbit-grid i:nth-child(even),.orbit-glyph:nth-child(3n){display:none}
  .home-strip{bottom:10%;height:26%;inset-inline:var(--margin);grid-template-columns:repeat(3,1fr);grid-template-rows:clamp(44px,6svh,64px) 1fr;gap:10px}
  .home-strip .view-index{grid-column:1/-1;padding:0 16px}.home-strip .home-frame{display:grid;grid-template-rows:1fr auto;gap:7px;font-size:clamp(12px,3.4vw,19px);border:0;min-height:0}
  .home-frame>div{width:100%;height:100%}.home-frame small{display:none}

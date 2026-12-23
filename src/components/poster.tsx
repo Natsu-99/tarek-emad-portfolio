@@ -64,7 +64,7 @@ export function Poster() {
       <Link className="view-index" href="/work" aria-label="Explore all seven projects"><span>VIEW WORK</span><span aria-hidden="true">↗</span></Link>
       {frames.map(([slug, title, type, src], index) => <Link href={"/work/" + slug} className="home-frame" key={slug}>
         <div><Image src={"/portfolio/"+src} unoptimized fill loading="eager" alt="" /></div>
-        <span><small className="mono">0{index+1} / {type}</small>{title}</span><span aria-hidden="true">↗</span>
+        <span><small className="mono">0{index===2 ? 6 : index+1} / {type}</small>{title}</span><span aria-hidden="true">↗</span>
       </Link>)}
     </div>
   </section>;
