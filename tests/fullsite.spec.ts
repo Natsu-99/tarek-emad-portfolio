@@ -309,6 +309,9 @@ test("history restores the actual service, player and reading position", async (
   await page.locator("[data-jump=film]").click();
   const player = page.locator("video");
   await expect.poll(() => player.evaluate(v => (v as HTMLVideoElement).readyState)).toBeGreaterThan(0);
+  await page.getByRole("button", { name: "Play film", exact: true }).click();
+  await expect.poll(() => player.evaluate(v => (v as HTMLVideoElement).currentTime)).toBeGreaterThan(0);
+  await page.getByRole("button", { name: "Pause film" }).click();
   await player.evaluate(v => { (v as HTMLVideoElement).currentTime = 2.25; });
   await expect.poll(() => player.evaluate(v => (v as HTMLVideoElement).readyState)).toBeGreaterThan(1);
   const filmTop = await top("#case-scroll");

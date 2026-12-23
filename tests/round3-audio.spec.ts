@@ -63,6 +63,7 @@ test("sound mute persists through navigation; reload stays silent without a gate
 
 test("real film playback pauses the beat and resumes the visitor's preference", async ({ page }) => {
   await page.goto("/work/virex", { waitUntil: "domcontentloaded" });
+  await expect(page.locator(".experience")).toHaveAttribute("data-transitioning", "false");
   await expect(page.getByTestId("boot")).toHaveCount(0);
   await page.getByRole("button", { name: "SOUND / OFF" }).click();
   await expect.poll(() => music(page).evaluate(audio => !(audio as HTMLAudioElement).paused)).toBe(true);
