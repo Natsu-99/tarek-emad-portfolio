@@ -168,6 +168,7 @@ export function CaseStudy({ project, still, filmStill, thumbs }: { project: Proj
         <div data-reel="image" className={styles.coverMedia}>
         {project.cover ? <Image src={project.cover} alt={project.title + " — " + project.category.toLowerCase()} fill unoptimized preload fetchPriority="high"
           className={styles.coverImage} style={{ objectFit: "contain", backgroundImage: still ? "url(" + still + ")" : undefined }} /> : <div className={styles.typeWorld} aria-hidden="true"><span>{project.slug === "subsc" ? "COMMERCE\nIN MOTION" : "IDEA\nIN PROGRESS"}</span><i /><i /><i /></div>}
+        {project.slug === "lucir" && <><Image src="/portfolio/lucir-nocturne.jpg" alt="Monochrome LUCÍR look from the online collection" width={238} height={210} unoptimized loading="eager" /><Image src="/portfolio/lucir-accessories.jpg" alt="Leather accessories from the collection" width={334} height={220} unoptimized loading="eager" /></>}
         <div className={styles.coverShade} />
         </div>
         <div className={styles.coverMeta}><span className={styles.coverIndex}>{index < 0 ? "CAMPAIGN STUDY / VIREX 2026" : `SELECTED WORK / ${String(index + 1).padStart(2, "0")}`}</span><span>{project.category}</span><span>{[project.place, project.year].filter(Boolean).join(" / ")}</span></div>
@@ -186,7 +187,15 @@ export function CaseStudy({ project, still, filmStill, thumbs }: { project: Proj
           else if (section?.requestFullscreen) void section.requestFullscreen().catch(() => setPlayError("Fullscreen is unavailable on this device."));
           else if (player?.webkitEnterFullscreen) player.webkitEnterFullscreen();
           else setPlayError("Fullscreen is unavailable on this device.");
-        }} aria-label="Fullscreen film">FULLSCREEN ↗</button></div>{playError && <p role="status" className={styles.editorialNote}>{playError}</p>}</section>}
+        }} aria-label="Fullscreen film">FULLSCREEN ↗</button></div>
+        {project.chapters && <nav className={styles.chapters} aria-label="Film chapters">
+          {project.chapters.map(([at, label], i, chapters) => <button key={at} type="button" aria-current={currentTime >= at && currentTime < (chapters[i+1]?.[0] ?? Infinity) ? "time" : undefined} onClick={() => {
+            if (!film.current) return;
+            film.current.currentTime = at;
+            void play();
+          }}><span>{clock(at)}</span> {label}</button>)}
+        </nav>}
+        {playError && <p role="status" className={styles.editorialNote}>{playError}</p>}</section>}
       {!!project.gallery.length && <section className={`${styles.gallery} ${project.slug === "ink-posters" ? styles.inkGallery : ""} ${project.slug === "purrfy" ? styles.purrfyGallery : ""} ${project.slug === "virex" ? styles.virexGallery : ""}`} data-section="gallery" aria-labelledby="gallery-title"><div data-reel="line" className={styles.galleryLabel}><h2 id="gallery-title">THE WORK / GALLERY</h2><span>{project.slug === "virex" ? "03 ORIGINALS / 02 DETAILS" : `${String(project.gallery.length).padStart(2, "0")} VIEWS`}</span></div><GalleryViewer project={project} thumbs={thumbs} /></section>}
       {project.slug === "ai-creation" && <section className={styles.futureWork} aria-labelledby="ai-next-title"><div><span className={styles.sectionLabel}>AI ARCHIVE / OPEN SLOTS</span><h2 id="ai-next-title">THE NEXT<br />DIRECTION.</h2></div><div className={styles.futureSlots}><p>One confirmed campaign. More AI work will appear here when TAREK EMAD supplies it.</p><dl><div><dt>02 / NEXT AI PROJECT</dt><dd>AWAITING OWNER’S WORK</dd></div><div><dt>03 / NEXT AI PROJECT</dt><dd>AWAITING OWNER’S WORK</dd></div></dl></div></section>}
       <footer className={styles.nextSection} aria-label="Browse projects"><div data-reel="image" className={styles.projectPanels}>{[{ project: previous, label: "PREVIOUS PROJECT", arrow: "←" }, { project: next, label: "NEXT PROJECT", arrow: "→" }].map(item => <Link key={item.label} href={`/work/${item.project.slug}`} scroll={false} className={styles.nextProject} onClick={event => transitionLink(event, `/work/${item.project.slug}`)}>{item.project.cover && <Image src={item.project.cover} alt="" fill sizes="(max-width: 767px) 100vw, 50vw" className={styles.nextImage} />}<div className={styles.nextShade} /><span className={styles.nextMeta}>{item.label}<span aria-hidden="true">{item.arrow}</span></span><span className={styles.nextTitle}>{item.project.title}</span><span className={styles.nextCategory}>{item.project.category}</span></Link>)}</div><Link href="/work" scroll={false} onClick={event => transitionLink(event, "/work")} className={styles.allWork}>ALL WORK <span aria-hidden="true">↗</span></Link></footer>

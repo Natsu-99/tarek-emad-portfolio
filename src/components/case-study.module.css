@@ -239,3 +239,13 @@
 .case:is([data-project=house-of-hor],[data-project=ui-ux-lab]) .filmSection:not(:fullscreen) .videoFrame{aspect-ratio:6/11;height:auto;width:min(100%,max(96px,calc((var(--space) - 172px) * 6 / 11)));max-height:none}
 .case .filmSection:not(:fullscreen) .videoFrame:not(.portraitVideo){height:auto;width:min(100%,max(180px,calc((var(--space) - 172px) * 16 / 9)));max-height:none}
 .case .filmSection .videoFrame .screen video{object-fit:contain;object-position:center;width:100%;height:100%}
+
+.case[data-project=lucir] .scroller:global(#case-scroll) .cover .coverMedia{display:grid;grid-template-columns:1.04fr 1fr;grid-template-rows:1fr 1fr;gap:5px;max-width:785px;max-height:590px;align-self:center;justify-self:center;background:none}
+.case[data-project=lucir] .scroller .cover .coverMedia img{position:relative!important;width:100%;height:100%;min-height:0;min-width:0;object-fit:cover!important;display:block}
+.case[data-project=lucir] .scroller .coverMedia img:first-child{grid-row:span 2}
+.case[data-project=lucir] .filmSection:not(:fullscreen) .videoFrame{height:auto;aspect-ratio:480/854;width:min(100%,max(120px,calc((var(--space) - 255px) * 480 / 854)));max-height:none}
+.chapters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px 8px}
+.chapters button{padding:7px 2px;border-top:1px solid #ffffff40;text-align:left;color:var(--cream);font:12px/1.45 var(--mono)}
+.chapters button span{color:#dfc7bb;display:block;font-variant-numeric:tabular-nums}
+.chapters button:is([aria-current],:hover,:focus-visible){color:#ff996c;border-color:#ff4d1c}
+@media(max-width:767px){.chapters{gap:2px}.chapters button{font-size:11px}.case[data-project=lucir] .scroller:global(#case-scroll) .cover .coverMedia{max-height:310px}}

@@ -89,3 +89,5 @@ HOUSE OF HOR · Removed phone chrome from the walkthrough and stills. The existi
 Work · A deliberate push needs a new burst or renewed acceleration; ignore tail noise and cap each drag. Keep the ring, previews and labels aligned. Larger previews use the fashion film for VIREX. A 3+4 desktop grid, touch thumbnails, dark scrollbar and per-visit card/scroll memory replace the empty grid slot. Hosted stress checks follow.
 
 Contact · Put project choices under the headline with a scroll cue. Name, email, type, timing, budget and message compose a mailto draft, with a copyable fallback. No backend or fake submission. Kept direct copy, Instagram and privacy dialog.
+
+LUCÍR · Replaced the monitor cover with fashion details from the supplied process footage. Seven perspective-corrected frame extracts, a Stories poster and eight playable chapter starts. Kept the full 126.458 s film. The extracts are limited by the original recording; no native collection exports were supplied.

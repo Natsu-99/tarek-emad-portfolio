@@ -13,6 +13,7 @@ export type Project = {
   videoLabel?: string;
   poster?: string;
   filmSeconds?: number;
+  chapters?: [number, string][];
   portraitVideo?: boolean;
   statement: string;
   story: string;
@@ -87,10 +88,18 @@ export const projects: Project[] = [
   },
   {
     slug: "lucir", title: "LUCÍR", category: "FASHION WEB DESIGN", place: "Cairo", year: "2025", role: "Design & build",
-    cover: "/portfolio/lucir-poster.jpg", poster: "/portfolio/lucir-poster.jpg", filmSeconds: 126.458333, coverMode: "contain", video: portfolioAssets.lucir.process, videoLabel: "BUILD PROCESS", portraitVideo: true,
+    cover: "/portfolio/lucir-runway.jpg", preview: "/portfolio/lucir-nocturne.jpg", poster: "/portfolio/lucir-stories.jpg", filmSeconds: 126.458333, coverMode: "contain", video: portfolioAssets.lucir.process, videoLabel: "BUILD PROCESS", portraitVideo: true,
+    chapters: [[0, "Build"], [8, "Cover"], [31, "Stories"], [48, "Navigation"], [68, "Full Drop"], [80, "Heroines"], [91, "Arabic"], [110, "Collection"]],
     statement: "An editorial fashion house online: six looks, two languages, one cover-story rhythm.",
     story: 'lucír is a Cairo fashion label. The site is built like a magazine — Cover, Collection, Campaign, Archive — presenting the SS26 collection "The Heroines" in Arabic and English with editorial typography and full-bleed imagery.',
-    table: [{ label: "TYPE", value: "Fashion web design" }, { label: "PLACE", value: "Cairo" }, { label: "YEAR", value: "2025" }, { label: "ROLE", value: "Design & build" }], gallery: [],
+    table: [{ label: "TYPE", value: "Fashion web design" }, { label: "PLACE", value: "Cairo" }, { label: "YEAR", value: "2025" }, { label: "ROLE", value: "Design & build" }],
+    gallery: [
+      { src: "/portfolio/lucir-stories.jpg", alt: "Stories editorial page with a silver jacket on a night street" },
+      { src: "/portfolio/lucir-collection.jpg", alt: "The Full Drop collection page with the first two looks" },
+      { src: "/portfolio/lucir-sentinel.jpg", alt: "Monochrome campaign detail with a patterned coat" },
+      { src: "/portfolio/lucir-accessories.jpg", alt: "Arabic collection detail showing a bag and jacket" },
+      { src: "/portfolio/lucir-looks.jpg", alt: "Two looks in the Arabic edition of the collection" },
+    ],
   },
   {
     slug: "ink-posters", title: "INK & POSTERS", category: "ILLUSTRATION", place: "", year: "Ongoing", role: "Artist",
