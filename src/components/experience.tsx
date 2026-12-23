@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -147,14 +147,22 @@ function Fragments({ idle, booting }: { idle: boolean; booting: boolean }) {
     <div className="idle-sentences">{personalFragments.map((text, i) => <div key={i} className="idle-sentence" data-visible="false" style={{ "--sentence-tilt": `${[-4, 3, -2, 5, -3, 2, -5, 4, -1][i % 9]}deg`, "--sentence-depth": .65 + (i % 4) * .25 } as React.CSSProperties}><span className="fragment-copy">{text}</span></div>)}</div>
   </div>;
 }
+// The server cannot see tab storage. Match its markup during hydration, then
+// use the pre-paint session snapshot (never the live flag mid-dissolve).
+const subscribeEntry = () => () => {};
+const returningVisitor = () => document.documentElement.dataset.entered === "true";
+const firstVisit = () => false;
+
 export function Experience({ children }: { children: React.ReactNode }) {
   const pathname = usePathname(), router = useRouter();
   const root = useRef<HTMLDivElement>(null), page = useRef<HTMLElement>(null), dialog = useRef<HTMLDialogElement>(null);
-  const [booting, setBooting] = useState(true), [idle, setIdle] = useState(false);
+  const returning = useSyncExternalStore(subscribeEntry, returningVisitor, firstVisit);
+  const [entered, setEntered] = useState(false), [idle, setIdle] = useState(false);
+  const booting = pathname === "/" && !returning && !entered;
   const [cursorHost, setCursorHost] = useState<HTMLElement | null>(null);
   const idleRef = useRef(false);
   const pending = useRef(false), previous = useRef(pathname);
-  const finishBoot = useCallback(() => { setBooting(false); requestAnimationFrame(() => { page.current?.focus({ preventScroll: true }); window.dispatchEvent(new Event("portfolio:entered")); }); }, []);
+  const finishBoot = useCallback(() => { setEntered(true); requestAnimationFrame(() => { page.current?.focus({ preventScroll: true }); window.dispatchEvent(new Event("portfolio:entered")); }); }, []);
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>;
     const wake = () => {
@@ -224,7 +232,7 @@ export function Experience({ children }: { children: React.ReactNode }) {
       <main ref={page} id="main-content" tabIndex={-1} className="route-content">{pathname.startsWith("/work") && <div className="shared-role mono">{ROLE_LINE}</div>}{children}</main>
       <footer className="chrome bottom-chrome mono"><div className="quarter-grid"><a href={site.instagram} target="_blank" rel="noopener noreferrer" className="footer-link"><span>INSTAGRAM</span><span aria-hidden="true">↗</span></a><a href={site.subsc} target="_blank" rel="noopener noreferrer" className="footer-link"><span>SUBSC.TECH</span><span aria-hidden="true">↗</span></a><button className="footer-link privacy-link" onClick={() => { dialog.current?.showModal(); setCursorHost(dialog.current); window.dispatchEvent(new Event("portfolio:route")); }}><span>PRIVACY</span></button><span className="footer-coordinate"><span className="status-dot" />CAIRO, EG</span></div><div className="edge-credit mono">© 2026 {site.name} — CAIRO</div></footer><Sound visible={!booting} />
     </div>
-    <Cursor host={cursorHost} />{booting && <Boot complete={finishBoot} deep={pathname !== "/"} />}
+    <Cursor host={cursorHost} />{booting && <Boot complete={finishBoot} />}
     <dialog ref={dialog} onClose={() => { setCursorHost(null); window.dispatchEvent(new Event("portfolio:route")); }} className="privacy-dialog" aria-labelledby="privacy-title" onClick={e => { if (e.target === dialog.current) dialog.current.close(); }}><div className="privacy-inner"><div className="mono" id="privacy-title">PRIVACY / THIS PREVIEW</div><h2>Just you.<br />And the work.</h2><p>The portfolio uses no analytics or contact forms. Fonts and work media are served locally. Hosting is provided by Vercel; protected previews may use a hosting access cookie.</p><p>External links open Instagram and SUBSC.TECH, which have their own privacy policies.</p><button className="mono" onClick={() => dialog.current?.close()}>[ ESC ] CLOSE</button></div></dialog>
   </div>;
 }

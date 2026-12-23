@@ -123,7 +123,7 @@ export function Particles() {
     const pointCap = (gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE) as Float32Array)[1];
     let dpr = 1, qualityScale = 1, frame = 0, previous = 0, elapsed = 0, samples = 0, cost = 0, frames = 0;
     let mx = 0, my = 0, x = 0, y = 0, idle = false, idleBlend = 0, sceneValue = 0, burst = 0, breath = 0, breathTarget = 0;
-    let entered = !document.querySelector(".round4-boot"), rise = entered ? 1 : 0, pulse = 0, reading = 0;
+    let entered = document.documentElement.dataset.entered === "true" || !document.querySelector(".round4-boot"), rise = entered ? 1 : 0, pulse = 0, reading = 0;
     let fallbackCleanup: (() => void) | undefined;
     const current = { ...(formations[route.current] || formations["/"]) };
     const resize = () => {

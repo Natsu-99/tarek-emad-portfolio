@@ -44,7 +44,7 @@ test("the manual typed gate unlocks a real, credited, gapless hip-hop loop", asy
   expect(await music(page).evaluate(element => (element as HTMLAudioElement).paused)).toBe(false);
 });
 
-test("sound mute persists through navigation; reload requires ENTER and defaults sound on", async ({ page }) => {
+test("sound mute persists through navigation; reload stays silent without a gate", async ({ page }) => {
   await enter(page);
   const audioHandle = await music(page).elementHandle();
   await page.getByRole("button", { name: "SOUND / ON", exact: true }).click();
@@ -55,16 +55,17 @@ test("sound mute persists through navigation; reload requires ENTER and defaults
   expect(await audioHandle!.evaluate(element => element === document.querySelector("#portfolio-soundtrack"))).toBe(true);
   expect(await music(page).evaluate(element => (element as HTMLAudioElement).paused)).toBe(true);
   await page.reload({ waitUntil: "domcontentloaded" });
-  await expect(page.getByTestId("boot")).toBeVisible();
-  expect(await music(page).evaluate(element => (element as HTMLAudioElement).paused)).toBe(true);
-  await page.locator(".gate-enter").click();
   await expect(page.getByTestId("boot")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "SOUND / ON", exact: true })).toBeVisible();
+  expect(await music(page).evaluate(element => (element as HTMLAudioElement).paused)).toBe(true);
+  await page.getByRole("button", { name: "SOUND / OFF", exact: true }).click();
   await expect.poll(() => music(page).evaluate(element => (element as HTMLAudioElement).paused)).toBe(false);
 });
 
 test("real film playback pauses the beat and resumes the visitor's preference", async ({ page }) => {
-  await enter(page, "/work/virex");
+  await page.goto("/work/virex", { waitUntil: "domcontentloaded" });
+  await expect(page.getByTestId("boot")).toHaveCount(0);
+  await page.getByRole("button", { name: "SOUND / OFF" }).click();
+  await expect.poll(() => music(page).evaluate(audio => !(audio as HTMLAudioElement).paused)).toBe(true);
   const video = page.locator("video");
   await page.getByRole("button", { name: /03 \/ FILM/ }).click();
   await page.getByRole("button", { name: "PLAY FILM", exact: true }).click();

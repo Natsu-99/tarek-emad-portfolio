@@ -7,8 +7,8 @@ async function enterIfNeeded(page: Page) {
   await expect(gate).toHaveCount(0);
 }
 
-test("manual gate holds for input, supports keyboard entry, and replays on deep-link reload", async ({ page }) => {
-  await page.goto("/about", { waitUntil: "domcontentloaded" });
+test("manual gate holds for input, supports keyboard entry, and stays dismissed on reload", async ({ page }) => {
+  await page.goto("/", { waitUntil: "domcontentloaded" });
   const gate = page.getByTestId("boot"), enter = page.locator(".gate-enter");
   await expect(enter).toBeEnabled();
   await expect(enter).toBeFocused();
@@ -26,14 +26,21 @@ test("manual gate holds for input, supports keyboard entry, and replays on deep-
   await page.keyboard.press("Enter");
   await expect(gate).toHaveCount(0);
   await expect(page.locator("#main-content")).toBeFocused();
-  await expect(page).toHaveURL(/\/about$/);
-  await expect(page.getByRole("heading", { name: "IDEAS FIRST.", exact: true })).toBeVisible();
   await page.reload({ waitUntil: "domcontentloaded" });
-  await expect(gate).toBeVisible();
-  await enterIfNeeded(page);
-  await page.getByRole("navigation").getByRole("link", { name: /MAIN/ }).click();
-  await expect(page).toHaveURL(/\/$/);
   await expect(gate).toHaveCount(0);
+  await expect(page.locator(".site-ui")).not.toHaveAttribute("inert");
+  await expect(page.locator(".sound-button")).toHaveAttribute("aria-pressed", "false");
+});
+
+test("fresh inner documents open without a gate, inert content or autoplay", async ({ page }) => {
+  for (const route of ["/about", "/work", "/work/virex"]) {
+    const response = await page.goto(route, { waitUntil: "domcontentloaded" });
+    expect(await response!.text()).not.toContain('data-testid="boot"');
+    await expect(page.locator(".experience")).toHaveAttribute("data-transitioning", "false");
+    await expect(page.getByTestId("boot")).toHaveCount(0);
+    await expect(page.locator(".site-ui")).not.toHaveAttribute("inert");
+    expect(await page.locator("audio").evaluate(audio => (audio as HTMLAudioElement).paused)).toBe(true);
+  }
 });
 
 test("canvas, audio and coding cursor persist across routes", async ({ page }) => {

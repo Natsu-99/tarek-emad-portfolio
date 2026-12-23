@@ -45,18 +45,16 @@ function Clock({ active = true }: { active?: boolean }) {
   return <div className="boot-clock mono"><div className="boot-date"><span>THE PRESENT /</span><time ref={date}>THE PRESENT MOMENT</time></div><div className="boot-clock-live"><span ref={label} className="boot-time-label">TIME IN THE MAKING</span><div><time ref={clock}>00:00:00.000</time><span ref={offset} className="boot-utc">UTC+02:00</span></div></div></div>;
 }
 
-export function Boot({ complete, deep }: { complete: () => void; deep: boolean }) {
+export function Boot({ complete }: { complete: () => void }) {
   const panel = useRef<HTMLDivElement>(null), name = useRef<HTMLSpanElement>(null), bar = useRef<HTMLSpanElement>(null), enter = useRef<HTMLButtonElement>(null), readyLine = useRef<HTMLSpanElement>(null);
   const lines = useRef<(HTMLSpanElement | null)[]>([]);
   const [ready, setReady] = useState(false), [closing, setClosing] = useState(false);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined), bloomTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined), opening = useRef(false);
   useLayoutEffect(() => {
-    // The shared layout stays mounted on navigation; a fresh document replays boot.
-    try { sessionStorage.removeItem("tarek:entered"); } catch { /* Storage is optional. */ }
     panel.current?.focus({ preventScroll: true });
   }, []);
   useEffect(() => {
-    const minimal = reducedMotion(), duration = minimal ? 80 : deep ? 1040 : 1540;
+    const minimal = reducedMotion(), duration = minimal ? 80 : 1540;
     const total = bootLines.reduce((sum, text) => sum + text.length + 7, 0);
     let frame = 0, active = true, lastGlyph = -100;
     // The gate is already visible in the server HTML. Count that time toward
@@ -84,7 +82,7 @@ export function Boot({ complete, deep }: { complete: () => void; deep: boolean }
     };
     frame = requestAnimationFrame(tick);
     return () => { active = false; cancelAnimationFrame(frame); clearTimeout(closeTimer.current); clearTimeout(bloomTimer.current); };
-  }, [deep]);
+  }, []);
   useEffect(() => { if (ready) enter.current?.focus({ preventScroll: true }); }, [ready]);
   const trapFocus = (event: React.KeyboardEvent) => {
     if (event.key === "Tab") { event.preventDefault(); (ready ? enter.current : panel.current)?.focus({ preventScroll: true }); }
@@ -167,7 +165,7 @@ export function Sound({ visible }: { visible: boolean }) {
     try { sessionStorage.setItem("tarek:sound", wanted.current ? "on" : "off"); } catch { /* Optional preference. */ }
   };
   return <div className="sound-control quiet round3-sound" hidden={!visible} data-sound={playing ? "on" : "off"}>
-    <audio id="portfolio-soundtrack" ref={audio} src={soundtrack.src ?? undefined} loop preload="auto" onPlay={() => { setPlaying(true); setFailed(false); }} onPause={() => setPlaying(false)} onError={() => { setFailed(true); setPlaying(false); }} />
+    <audio id="portfolio-soundtrack" ref={audio} src={soundtrack.src ?? undefined} loop preload={visible ? "none" : "auto"} onPlay={() => { setPlaying(true); setFailed(false); }} onPause={() => setPlaying(false)} onError={() => { setFailed(true); setPlaying(false); }} />
     <button onClick={toggle} className="sound-button mono" aria-pressed={playing} aria-label={"SOUND / " + (playing ? "ON" : "OFF")} data-cursor={playing ? "MUTE" : "PLAY"}><span className="waveform" aria-hidden="true"><i /><i /><i /><i /><i /></span><span>SOUND / {playing ? "ON" : "OFF"}</span></button>
     <button className="sound-info mono" onClick={() => setNote(value => !value)} aria-expanded={note} aria-controls="sound-credit" aria-label="Music credits and licence">i</button>
     {note && <div id="sound-credit" className="sound-note mono"><span className="sound-credit-heading">THE LOW FREQUENCIES</span><strong>CHILLIN HARD</strong><span>KEVIN MACLEOD / INCOMPETECH</span><p>HIP-HOP · 80 BPM<br />45-SECOND EDIT / ONE-BAR CROSSFADE<br />{Math.round(soundtrack.volume * 100)}% VOLUME · PAUSES FOR FILMS</p><a href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1600028" target="_blank" rel="noopener noreferrer">SOURCE ↗</a><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0 LICENCE ↗</a><a href="/audio/LICENCE.txt" target="_blank" rel="noopener noreferrer">FULL CREDIT & EDIT DETAILS ↗</a>{filmPaused && <p role="status">MUSIC PAUSED WHILE YOUR FILM PLAYS.</p>}{failed && <p role="status">AUDIO COULD NOT START. TAP SOUND TO RETRY.</p>}<button className="sound-note-close" onClick={() => setNote(false)}>[ CLOSE ]</button></div>}

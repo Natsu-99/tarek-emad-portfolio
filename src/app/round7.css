@@ -35,3 +35,7 @@
   .experience[data-route="/"][data-entering="true"]:not([data-entered="true"]) .poster>:not(.headline-perspective) { animation-delay: .24s !important; animation-duration: .28s !important; }
   .experience[data-route="/"][data-entering="true"]:not([data-entered="true"]) .site-ui .chrome, .experience[data-route="/"][data-entering="true"]:not([data-entered="true"]) .site-ui .sound-control { animation-delay: .2s !important; animation-duration: .32s !important; }
 }
+
+/* Returning Home: hide the server gate before the first paint. */
+html[data-entered=true] .round4-boot { display:none }
+html[data-entered=true] .experience[data-booting=true] .site-ui { opacity:1; filter:none; visibility:visible; transition:none }

@@ -20,5 +20,7 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = { themeColor: "#050505", width: "device-width", initialScale: 1 };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en" className={inter.variable}><body><Experience>{children}</Experience></body></html>;
+  return <html lang="en" className={inter.variable} suppressHydrationWarning><head>
+    <script dangerouslySetInnerHTML={{ __html: 'try{if(sessionStorage.getItem("tarek:entered")==="1")document.documentElement.dataset.entered="true"}catch{}' }} />
+  </head><body><Experience>{children}</Experience></body></html>;
 }

@@ -27,3 +27,7 @@ Hosted checks · At f4f30db, both Render and Vercel displayed four consecutive C
 Strengthening · 15 December 2026
 
 1. Lens and bloom · Applied radial displacement to the Work rows, increased curvature on display headings, added a highlight bloom pass and depth-dependent glows for near particles. Readable copy, media and chrome remain outside the lens. Baseline frames recorded on Render and the reference at 1920 × 959.
+
+## Inner pages
+
+1. Entry — Only the first Home entry in a tab requests ENTER. Other documents start with active content and no autoplay. Updated the old mandatory reload assertions and added a server HTML check for direct routes. The hosted Vercel baseline gated 20/20 visits, with 2.62–3.67 s on repeat navigations.

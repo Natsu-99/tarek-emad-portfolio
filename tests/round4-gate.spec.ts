@@ -41,7 +41,7 @@ test("the black gate keeps one compact progress bar and reference-scale type", a
   await expect(gate).toBeVisible();
 });
 
-test("ENTER starts the real beat, navigation preserves it, and every reload re-gates", async ({ page }) => {
+test("ENTER starts the real beat, navigation preserves it, and inner reloads stay ungated", async ({ page }) => {
   await enter(page);
   await expect(page.getByRole("button", { name: "SOUND / ON", exact: true })).toHaveAttribute("aria-pressed", "true");
   await expect.poll(() => music(page).evaluate(element => (element as HTMLAudioElement).currentTime)).toBeGreaterThan(0);
@@ -59,12 +59,9 @@ test("ENTER starts the real beat, navigation preserves it, and every reload re-g
   expect(await audioHandle!.evaluate(element => element === document.querySelector("#portfolio-soundtrack"))).toBe(true);
   expect(await music(page).evaluate(element => (element as HTMLAudioElement).paused)).toBe(true);
   await page.reload({ waitUntil: "domcontentloaded" });
-  await expect(page.getByTestId("boot")).toBeVisible();
-  expect(await music(page).evaluate(element => (element as HTMLAudioElement).paused)).toBe(true);
-  await expect(page.getByRole("button", { name: "ENTER", exact: true })).toBeEnabled();
-  await page.keyboard.press("Enter");
   await expect(page.getByTestId("boot")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "SOUND / ON", exact: true })).toBeVisible();
+  expect(await music(page).evaluate(element => (element as HTMLAudioElement).paused)).toBe(true);
+  await page.getByRole("button", { name: "SOUND / OFF", exact: true }).click();
   await expect.poll(() => music(page).evaluate(element => (element as HTMLAudioElement).paused)).toBe(false);
   await page.getByRole("button", { name: "Music credits and licence", exact: true }).click();
   await expect(page.locator("#sound-credit")).toContainText("KEVIN MACLEOD / INCOMPETECH");
@@ -74,7 +71,7 @@ test("ENTER starts the real beat, navigation preserves it, and every reload re-g
 test("the mobile gate fits, retains keyboard focus, and resolves with reduced motion", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/work/virex", { waitUntil: "domcontentloaded" });
+  await page.goto("/", { waitUntil: "domcontentloaded" });
   const gate = page.getByTestId("boot"), button = page.getByRole("button", { name: "ENTER", exact: true });
   await expect(button).toBeEnabled();
   await expect(page.locator(".boot-name")).toHaveText("TAREK EMAD");
