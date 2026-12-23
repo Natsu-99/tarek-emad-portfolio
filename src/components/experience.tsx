@@ -94,8 +94,9 @@ function Cursor({ host }: { host: HTMLElement | null }) {
       if (event.pointerType === "touch") return;
       if (el.dataset.reading === "true") return;
       const inset = innerWidth < 768 ? 84 : 94;
-      x(event.clientX);
-      y(Math.max(inset, Math.min(innerHeight - inset, event.clientY)));
+      const gap = el.dataset.action === "true" ? 34 : 0;
+      x(Math.min(innerWidth - 20, Math.max(20, event.clientX + (event.clientX > innerWidth - 70 ? -gap : gap))));
+      y(Math.max(inset, Math.min(innerHeight - inset, event.clientY + (event.clientY > innerHeight * .7 ? -gap : gap))));
       el.style.opacity = "1";
     };
     const leave = () => { el.style.opacity = "0"; };
@@ -225,15 +226,16 @@ export function Experience({ children }: { children: React.ReactNode }) {
     const url = new URL(anchor.href); if (url.origin !== location.origin || url.hash || url.pathname === pathname) return;
     if (pathname.startsWith("/work/") && url.pathname === "/work" && anchor.closest("header")) { event.preventDefault(); window.dispatchEvent(new Event("portfolio:close-study")); return; }
     if (pathname.startsWith("/work") && url.pathname.startsWith("/work")) return;
+    if (document.querySelector(".not-found")) return; // Let Link recover from unknown paths.
     event.preventDefault(); if (pending.current) return;
     pending.current = true; setIdle(false); if (root.current) root.current.dataset.transitioning = "true"; router.prefetch(url.pathname);
-    gsap.to(page.current, { opacity: .38, duration: reducedMotion() ? 0 : .16, ease: "power3.inOut", onComplete: () => router.push(url.pathname, { scroll: false }) });
+    router.push(url.pathname, { scroll: false });
   };
   return <div ref={root} className="experience" onClickCapture={navigate} data-route={pathname.startsWith("/work/") ? "case" : pathname} data-idle={idle} data-booting={booting}>
     <TypeLens /><BeatClock /><IdleInstruments /><Particles /><div className="stage-vignette" aria-hidden="true" /><Fragments idle={idle} booting={booting} />
     <div className="site-ui" inert={booting || idle}>
       <div className="chrome-scrim scrim-top" aria-hidden="true" /><div className="chrome-scrim scrim-bottom" aria-hidden="true" /><a className="skip-link" href="#main-content">SKIP TO CONTENT</a>
-      <header className="chrome top-chrome mono">{pathname === "/" && <HomeClock />}<nav aria-label="Primary" className="quarter-grid">{navigation.map(({ label, href }) => <Link key={href} aria-label={label} onPointerEnter={event => decode(event.currentTarget.firstElementChild as HTMLElement, label, 210)} href={href} className={"nav-link " + ((pathname === href || (href === "/work" && pathname.startsWith("/work/"))) ? "active" : "")} aria-current={(pathname === href || (href === "/work" && pathname.startsWith("/work/"))) ? "page" : undefined}><span aria-hidden="true">{label}</span></Link>)}</nav></header>
+      <header className="chrome top-chrome mono">{pathname === "/" && <HomeClock />}<nav aria-label="Primary" className="quarter-grid">{navigation.map(({ label, href }) => <Link key={href} aria-label={label} href={href} className={"nav-link " + ((pathname === href || (href === "/work" && pathname.startsWith("/work/"))) ? "active" : "")} aria-current={(pathname === href || (href === "/work" && pathname.startsWith("/work/"))) ? "page" : undefined}><span aria-hidden="true">{label}</span></Link>)}</nav></header>
       <main ref={page} id="main-content" tabIndex={-1} className="route-content">{pathname.startsWith("/work") && <div className="shared-role mono">{ROLE_LINE}</div>}{children}</main>
       <footer className="chrome bottom-chrome mono"><div className="quarter-grid"><a href={site.instagram} target="_blank" rel="noopener noreferrer" className="footer-link"><span>INSTAGRAM</span><span aria-hidden="true">↗</span></a><a href={site.subsc} target="_blank" rel="noopener noreferrer" className="footer-link"><span>SUBSC.TECH</span><span aria-hidden="true">↗</span></a><button className="footer-link privacy-link" onClick={() => { dialog.current?.showModal(); setCursorHost(dialog.current); window.dispatchEvent(new Event("portfolio:route")); }}><span>PRIVACY</span></button><span className="footer-coordinate"><span className="status-dot" />CAIRO, EG</span></div><div className="edge-credit mono">© 2026 {site.name} — CAIRO</div></footer><Sound visible={!booting} />
     </div>

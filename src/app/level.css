@@ -4,3 +4,30 @@
 .experience .round4-boot .gate-enter {font-size:14px;color:#f6f2e9;border-color:#ff4d1c}
 .experience .round4-boot .gate-headphones {font-size:11px;color:#d0ccc5}
 @media (max-height:520px){.experience .round4-boot .gate-action {left:50%;right:auto;top:55%}.experience .round4-boot .boot-log{display:none}}
+/* The frame has a reserved band on every route. Interactive copy never decodes. */
+:root {color-scheme:dark;scrollbar-color:#68625d #111;scrollbar-width:thin}
+.experience .chrome :is(.nav-link,.footer-link,.footer-coordinate),.experience .home-clock,.experience .shared-role{font-size:clamp(13px,.82vw,16px);letter-spacing:.025em;color:#dedbd5}
+.experience .chrome .nav-link:is(:hover,:focus-visible,.active){color:white}
+.experience .chrome .nav-link:after{content:"";position:absolute;inset:auto 0 5px;height:2px;background:#ff4d1c;transform-origin:left;transform:scaleX(0);transition:transform .15s}
+.experience .chrome .nav-link:is(:hover,:focus-visible,.active):after{transform:scaleX(1)}
+.experience .chrome .edge-credit{right:12px;top:70%;font-size:12px;color:#d9d4cc;writing-mode:vertical-rl;transform:translateY(-50%);line-height:1.1;max-height:35dvh;white-space:nowrap}
+.experience .round3-sound {right:2px;top:22%;display:flex;align-items:center;flex-direction:column}
+.experience .round3-sound[hidden]{display:none}
+.experience .round3-sound :is(.sound-button,.sound-info){font-size:13px;line-height:1.2;color:#e0ddd6}
+.experience .round3-sound .sound-note{max-height:70svh;overflow:auto}
+.experience .round3-sound .sound-note :is(p,a,button){font-size:12px}
+.experience .chrome .footer-link{min-height:40px}
+.experience .bottom-chrome{bottom:15px}
+.experience .home-clock{line-height:1;bottom:calc(100% + 1px)}
+.experience .not-found a{display:inline-flex;min-height:48px;align-items:center;font-size:16px}
+@media(max-width:767px),(max-height:650px){
+ .experience .chrome :is(.nav-link,.footer-link,.footer-coordinate),.experience .home-clock,.experience .shared-role{font-size:clamp(11px,3.1vw,13px);letter-spacing:0}
+ .experience .top-chrome{top:19px}.experience .bottom-chrome{bottom:0}
+ .experience .chrome .edge-credit{left:var(--margin);right:auto;top:auto;bottom:48px;font-size:10px;transform:none;writing-mode:horizontal-tb;letter-spacing:0}
+ .experience .round3-sound{inset:auto var(--margin) 35px auto;flex-direction:row;gap:6px}
+ .experience .round3-sound .sound-note{position:fixed;inset:auto 5% 84px auto;width:90%;max-height:70dvh}
+ .experience .round3-sound .sound-button{writing-mode:horizontal-tb;min-height:36px;gap:6px;font-size:11px;letter-spacing:0}
+ .experience .round3-sound .sound-info{min-height:36px;width:29px}
+ .experience .chrome .footer-coordinate{display:none}
+}
+@media(max-width:359px){.experience .chrome .edge-credit{font-size:9px;word-spacing:0}.experience .round3-sound .waveform{display:none}}
