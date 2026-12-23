@@ -70,16 +70,19 @@ function Cursor({ host }: { host: HTMLElement | null }) {
       el.dataset.action = String(text !== "</>");
     };
     const wheel = () => {
-      if (!progress && document.querySelector("[data-reading=about],#case-title")) progress = "0%";
+      if (el.dataset.reading === "true") return;
       if (!progress) return;
       update(progress); el.dataset.action = "true";
       clearTimeout(reset); reset = setTimeout(endScroll, 350);
     };
-    const route = () => { progress = ""; el.dataset.label = "</>"; endScroll(); };
+    const route = () => { delete el.dataset.reading; progress = ""; el.dataset.label = "</>"; endScroll(); };
     window.addEventListener("portfolio:work-scroll", scroll); window.addEventListener("portfolio:reading-scroll", scroll);
     window.addEventListener("portfolio:route", route); window.addEventListener("wheel", wheel, {passive:true});
     const over = (event: Event) => {
       const target = event.target instanceof Element ? event.target : null;
+      const reading = target?.closest("#about-scroll,#case-scroll") && !target.closest("a,button,input,video,summary");
+      el.dataset.reading = String(!!reading);
+      if (reading) { el.style.opacity = "0"; return; }
       const action = target?.closest<HTMLElement>("[data-cursor],a,button,label,input,video,[role=region]");
       const text = action?.dataset.cursor || (action?.matches("a,button,label,input,video") ? action.matches("a") ? "OPEN" : "{ }" : action ? "SCROLL" : "</>");
       el.dataset.label = text;
@@ -89,6 +92,7 @@ function Cursor({ host }: { host: HTMLElement | null }) {
     // capture, when the event target can still be the dragged project.
     const move = (event: PointerEvent) => {
       if (event.pointerType === "touch") return;
+      if (el.dataset.reading === "true") return;
       const inset = innerWidth < 768 ? 84 : 94;
       x(event.clientX);
       y(Math.max(inset, Math.min(innerHeight - inset, event.clientY)));
@@ -192,6 +196,7 @@ export function Experience({ children }: { children: React.ReactNode }) {
     const pointer = (event: PointerEvent) => { if (event.pointerType !== "touch") { mx = event.clientX / innerWidth * 2 - 1; my = event.clientY / innerHeight * 2 - 1; } };
     const draw = (now: number) => {
       if (document.hidden || reducedMotion()) return;
+      if (!idleRef.current && (el.dataset.route === "/about" || el.dataset.route === "case")) { frame = requestAnimationFrame(draw); return; }
       const dt = Math.min(now - (last || now), 50); last = now;
       const travelX = idleRef.current ? Math.sin(now * .00016) * .85 : mx, travelY = idleRef.current ? Math.cos(now * .00012) * .5 : my;
       if (Math.abs(travelX - x) + Math.abs(travelY - y) < .0005) { frame = requestAnimationFrame(draw); return; }

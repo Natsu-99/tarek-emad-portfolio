@@ -8,7 +8,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { Project } from "@/lib/projects";
 import { projects } from "@/lib/projects";
-import { decode, reducedMotion } from "@/lib/motion";
+import { reducedMotion } from "@/lib/motion";
 import { CodeLine } from "./code-line";
 import styles from "./case-study.module.css";
 
@@ -74,14 +74,9 @@ export function CaseStudy({ project, still }: { project: Project; still?: string
     const scroll = scroller.current!;
     const article = root.current!;
     scroll.scrollTop = 0;
-    const cancelDecode = title.current ? decode(title.current, project.title, 280) : () => {};
     const reduced = reducedMotion();
     const ctx = gsap.context(() => {
       if (!reduced) {
-        root.current?.querySelectorAll<HTMLElement>("[data-illuminate]").forEach(paragraph => {
-          const words = paragraph.querySelectorAll("[data-word]");
-          gsap.to(words, { color: "#f4f1ea", stagger: 0.025, ease: "none", scrollTrigger: { trigger: paragraph, scroller: scroll, start: "top 82%", end: "bottom 48%", scrub: 0.3 } });
-        });
         root.current?.querySelectorAll<HTMLElement>("[data-gallery-reveal]").forEach((figure, i) => {
           gsap.fromTo(figure, { y: 55, opacity: 0.25 }, { y: 0, opacity: 1, duration: 0.72, delay: (i % 2) * 0.06, ease: "power3.out", scrollTrigger: { trigger: figure, scroller: scroll, start: "top 94%", once: true } });
           const image = figure.querySelector("img");
@@ -101,7 +96,7 @@ export function CaseStudy({ project, still }: { project: Project; still?: string
     const refresh = () => ScrollTrigger.refresh();
     article.querySelectorAll("img").forEach(image => image.addEventListener("load", refresh, { once: true }));
     const focus = requestAnimationFrame(() => { title.current?.focus({ preventScroll: true }); ScrollTrigger.refresh(); });
-    return () => { cancelAnimationFrame(focus); cancelDecode(); ctx.revert(); scroll.removeEventListener("scroll", updateProgress); article.querySelectorAll("img").forEach(image => image.removeEventListener("load", refresh)); };
+    return () => { cancelAnimationFrame(focus);  ctx.revert(); scroll.removeEventListener("scroll", updateProgress); article.querySelectorAll("img").forEach(image => image.removeEventListener("load", refresh)); };
   }, [project.slug, project.title]);
 
   const jump = (section: string) => {

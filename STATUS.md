@@ -33,3 +33,5 @@ Strengthening · 15 December 2026
 1. Entry — Only the first Home entry in a tab requests ENTER. Other documents start with active content and no autoplay. Updated the old mandatory reload assertions and added a server HTML check for direct routes. The hosted Vercel baseline gated 20/20 visits, with 2.62–3.67 s on repeat navigations.
 
 2. Covers — Prerendered matching stills under high-priority original images; VIREX and INK retain the full frame. Film posters are actual frames from VIREX (1.7 s), the HOR cut (7.5 s) and LUCÍR (76 s). Duration labels use measured lengths before metadata. No fictional screens for SUBSC or UI/UX LAB. Vercel entry spot check after 0398fba: Work 352 ms, About 140 ms, VIREX 274 ms warm; cold Work 7.25 s including 2.30 s TTFB.
+
+3. Reading effects — About and case pages draw a static low-density field while reading and resume the moving field in idle. Work uses the smaller particle tier. Removed reading headline filters, scrambles and word-by-word fades. The native cursor handles reading text; controls retain their ring.

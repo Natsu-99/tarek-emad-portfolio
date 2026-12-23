@@ -4,8 +4,7 @@ import { useLayoutEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { decode, reducedMotion } from "@/lib/motion";
+import { reducedMotion } from "@/lib/motion";
 import { ROLE_LINE } from "@/lib/config";
 import { CodeLine } from "./code-line";
 import styles from "./about-essay.module.css";
@@ -111,31 +110,16 @@ export function AboutEssay() {
   useLayoutEffect(() => {
     const scroller = root.current;
     if (!scroller || reducedMotion()) return;
-    gsap.registerPlugin(ScrollTrigger);
-    const cancellations: (() => void)[] = [];
     let observer: IntersectionObserver;
     const ctx = gsap.context(() => {
-      scroller.querySelectorAll<HTMLElement>("[data-illuminate]").forEach(paragraph => {
-        const words = paragraph.querySelectorAll("[data-word]");
-        gsap.fromTo(words, { color: innerWidth < 768 ? "#a4a29e" : "#777670" }, {
-          color: "#f4f1ea", stagger: 0.07, duration: 0.12, ease: "none",
-          scrollTrigger: { trigger: paragraph, scroller, start: "top 86%", end: "bottom 43%", scrub: 0.28 },
-        });
-      });
       observer = new IntersectionObserver(entries => {
         entries.forEach(entry => {
           if (!entry.isIntersecting) return;
           const section = entry.target as HTMLElement;
           const lines = section.querySelectorAll<HTMLElement>("[data-heading-line]");
           const rows = section.querySelectorAll("[data-table-row]");
-          gsap.fromTo(lines, { y: 18, opacity: 0, rotateX: 8, skewX: -5, scaleX: 0.97 }, { y: 0, opacity: 1, rotateX: 0, skewX: 0, scaleX: 1, duration: 0.48, stagger: 0.055, ease: "expo.out", clearProps: "transform,opacity" });
-          lines.forEach((line, i) => {
-            const timer = gsap.delayedCall(i * 0.055 + 0.035, () => {
-              cancellations.push(decode(line, line.dataset.headingLine || "", 240));
-            });
-            cancellations.push(() => timer.kill());
-          });
-          if (rows.length) gsap.fromTo(rows, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.32, stagger: 0.045, delay: 0.1, ease: "power3.out", clearProps: "transform,opacity" });
+          gsap.fromTo(lines, { y: 10, opacity: .8 }, { y: 0, opacity: 1, duration: .24, stagger: .03, ease: "power3.out", clearProps: "transform,opacity" });
+          if (rows.length) gsap.fromTo(rows, { opacity: .72, y: 8 }, { opacity: 1, y: 0, duration: 0.32, stagger: 0.045, ease: "power3.out", clearProps: "transform,opacity" });
           const evidence = section.querySelector("[data-ai-evidence]");
           if (evidence) gsap.fromTo(evidence, { y: 28, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: "power3.out", clearProps: "transform,opacity" });
           observer.unobserve(section);
@@ -145,7 +129,7 @@ export function AboutEssay() {
       const image = scroller.querySelector("[data-portrait]");
       if (image) gsap.fromTo(image, { clipPath: "inset(9% 0 9% 0)", scale: 1.04 }, { clipPath: "inset(0% 0 0% 0)", scale: 1, duration: 1.5, ease: "power3.out", delay: 0.2 });
     }, scroller);
-    return () => { observer?.disconnect(); cancellations.forEach(cancel => cancel()); ctx.revert(); };
+    return () => { observer?.disconnect(); ctx.revert(); };
   }, []);
 
   return <div ref={root} id="about-scroll" role="region" className={styles.scroller} tabIndex={0} aria-label="About TAREK EMAD" data-reading="about">

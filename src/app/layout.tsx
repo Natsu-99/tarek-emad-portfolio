@@ -8,6 +8,7 @@ import "./round3-reading.css";
 import "./round5.css";
 import "./round6.css";
 import "./round7.css";
+import "./reading.css";
 
 const inter = localFont({ src: "../../fonts/inter-latin.woff2", variable: "--font-sans", weight: "100 900", display: "swap" });
 export const metadata: Metadata = {

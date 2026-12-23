@@ -74,6 +74,7 @@ void main(){
   gl_FragColor=vec4(ember*alpha,alpha);
 }`;
 
+const readingPage = () => !!document.querySelector('.experience:is([data-route="/about"],[data-route="case"])');
 const sceneForRoute = (route: string, scene: number) => route === "/" ? scene : route === "/work" ? 1 : route === "/about" ? 2 : 0;
 
 export function Particles() {
@@ -118,11 +119,12 @@ export function Particles() {
     if (!initialize()) return startFallback();
     const cores = navigator.hardwareConcurrency || 4;
     const initialCount = () => motion.matches ? particleTiers.low : innerWidth < 768 ? (cores <= 4 ? particleTiers.low : particleTiers.mobile) : cores <= 4 ? particleTiers.medium : particleTiers.high;
-    const routeCount = () => route.current === "/work" ? Math.min(initialCount(), particleTiers.medium) : initialCount();
+    let readingPageActive = readingPage(), idle = false;
+    const routeCount = () => readingPageActive && !idle ? particleTiers.low : route.current === "/work" ? Math.min(initialCount(), idle ? particleTiers.medium : particleTiers.mobile) : initialCount();
     let count: number = routeCount();
     const pointCap = (gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE) as Float32Array)[1];
     let dpr = 1, qualityScale = 1, frame = 0, previous = 0, elapsed = 0, samples = 0, cost = 0, frames = 0;
-    let mx = 0, my = 0, x = 0, y = 0, idle = false, idleBlend = 0, sceneValue = 0, burst = 0, breath = 0, breathTarget = 0;
+    let mx = 0, my = 0, x = 0, y = 0, idleBlend = 0, sceneValue = 0, burst = 0, breath = 0, breathTarget = 0;
     let entered = document.documentElement.dataset.entered === "true" || !document.querySelector(".round4-boot"), rise = entered ? 1 : 0, pulse = 0, reading = 0;
     let fallbackCleanup: (() => void) | undefined;
     const current = { ...(formations[route.current] || formations["/"]) };
@@ -180,14 +182,14 @@ export function Particles() {
         el.dataset.idle = String(idle); el.dataset.lens = "barrel-0.16-0.245"; el.dataset.dpr = dpr.toFixed(2);
         el.dataset.breathe = breath.toFixed(2); el.dataset.burst = burst.toFixed(2);
       }
-      if (!motion.matches) frame = requestAnimationFrame(render);
+      if (!motion.matches && (!readingPageActive || idle)) frame = requestAnimationFrame(render);
     };
     const start = () => { cancelAnimationFrame(frame); previous = 0; if (entered && !document.hidden && !fallbackCleanup) frame = requestAnimationFrame(render); };
     const visibility = () => { cancelAnimationFrame(frame); if (!document.hidden) start(); };
     const resizeAndDraw = () => { resize(); start(); };
     const sceneChange = (event: Event) => { scene.current = Math.max(0, Math.min(2, Number((event as CustomEvent<number>).detail) || 0)); if (motion.matches) start(); };
-    const idleChange = (event: Event) => { idle = Boolean((event as CustomEvent<boolean>).detail); if (motion.matches) start(); };
-    const routeChange = () => { count = routeCount(); if (motion.matches) start(); };
+    const idleChange = (event: Event) => { idle = Boolean((event as CustomEvent<boolean>).detail); count = routeCount(); start(); };
+    const routeChange = () => { readingPageActive = readingPage(); count = routeCount(); start(); };
     const entryBloom = () => { entered = true; burst = 1; rise = 0; start(); };
     const beat = (event: Event) => {
       const n = (event as CustomEvent<number>).detail;
@@ -274,16 +276,16 @@ function fallback(el: HTMLCanvasElement, motion: MediaQueryList, getRoute: () =>
       ctx.fillStyle = `rgba(255,77,28,${.16 + z * .5})`; ctx.beginPath(); ctx.arc(sx, sy, .7 + z * 1.4, 0, Math.PI * 2); ctx.fill();
     }
     frames++; el.dataset.frames = String(frames); el.dataset.cameraX = (x * innerWidth * .14).toFixed(1); el.dataset.cameraY = (y * innerHeight * .109).toFixed(1); el.dataset.scene = sceneValue.toFixed(2); el.dataset.idle = String(idle); el.dataset.lens = "barrel-0.16-0.245";
-    if (!motion.matches) frame = requestAnimationFrame(draw);
+    if (!motion.matches && (idle || !readingPage())) frame = requestAnimationFrame(draw);
   };
   const start = () => { cancelAnimationFrame(frame); previous = 0; if (!document.hidden) frame = requestAnimationFrame(draw); };
   const resizeAndDraw = () => { resize(); start(); };
   const pointer = (event: PointerEvent) => { mx = event.clientX / innerWidth * 2 - 1; my = -(event.clientY / innerHeight * 2 - 1); };
   const sceneChange = (event: Event) => {
     if (event.type === "portfolio:scene") fallbackScene = Math.max(0, Math.min(2, Number((event as CustomEvent<number>).detail) || 0));
-    if (motion.matches) start();
+    if (motion.matches || event.type === "portfolio:route") start();
   };
-  const idleChange = (event: Event) => { idle = Boolean((event as CustomEvent<boolean>).detail); };
+  const idleChange = (event: Event) => { idle = Boolean((event as CustomEvent<boolean>).detail); start(); };
   resize(); start(); window.addEventListener("resize", resizeAndDraw); document.addEventListener("visibilitychange", start); motion.addEventListener("change", start);
   window.addEventListener("portfolio:scene", sceneChange); window.addEventListener("portfolio:route", sceneChange); window.addEventListener("portfolio:idle", idleChange); window.addEventListener("pointermove", pointer, { passive: true });
   return () => { cancelAnimationFrame(frame); replacement.remove(); el.style.display = ""; window.removeEventListener("resize", resizeAndDraw); document.removeEventListener("visibilitychange", start); motion.removeEventListener("change", start); window.removeEventListener("portfolio:scene", sceneChange); window.removeEventListener("portfolio:route", sceneChange); window.removeEventListener("portfolio:idle", idleChange); window.removeEventListener("pointermove", pointer); };

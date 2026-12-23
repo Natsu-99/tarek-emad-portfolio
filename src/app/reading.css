@@ -1,0 +1,12 @@
+/* Leave the lens on the index. Keep the reading surface still. */
+.experience:is([data-route='case'],[data-route='/about'])[data-idle=false] .particle-stage { opacity:.16 }
+.experience #about-scroll [data-practice-heading],
+.experience #case-scroll :is(#case-title,h2),
+.experience #case-scroll [data-section='overview'] h2 { filter:none; text-shadow:none }
+.experience :is(#about-scroll,#case-scroll) [data-word] {color:#eeeae3}
+@media(pointer:fine) {
+  .code-cursor-active :is(#about-scroll,#case-scroll) :is(section,figure,div,span,p,h1,h2,h3,dt,dd,dl,img),
+  .code-cursor-active :is(#about-scroll,#case-scroll) { cursor:auto !important }
+  .code-cursor-active :is(#about-scroll,#case-scroll) :is(button,a,summary,input,video),
+  .code-cursor-active :is(#about-scroll,#case-scroll) :is(button,a,summary) * {cursor:none !important}
+}
