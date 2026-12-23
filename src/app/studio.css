@@ -90,3 +90,16 @@
 @media(min-height:661px){.experience[data-route="/"] .poster{touch-action:pinch-zoom}}
 .experience[data-route="/"] .poster .breathe-control[data-holding=true]{color:#ff995f}
 .experience[data-route="/"] .poster .breathe-control[data-holding=true] .breathe-ring{background:#ff4d1c}
+.experience[data-idle=false] :is(.site-ui,.idle-instruments,.manifesto-field){transition-duration:0s;transition-delay:0s}
+.experience[data-idle=true] .site-ui{filter:none;transition:opacity .38s}
+.idle-editor{position:absolute;inset:0;isolation:isolate;color:#f9b894;font:14px/1.5 var(--mono)}
+.idle-editor .code-world{z-index:0;opacity:.6}.experience[data-idle=true] .idle-editor .code-world *{animation-play-state:running}
+.idle-files{position:absolute;left:8%;right:8%;top:9%;display:flex;justify-content:center;gap:18px}
+.idle-files span{border-top:2px solid #ff4d1c;background:#211611;padding:9px 20px;animation:loose-file 8.6s ease-in-out infinite alternate}
+.idle-files span:nth-child(2){animation-delay:-3s}.idle-files span:nth-child(3){animation-delay:-7s}
+.idle-gutter{position:absolute;inset:12% auto 9% 2%;border-right:1px solid #ffebd433;display:flex;flex-direction:column;justify-content:space-evenly;padding-right:1vw;color:#fbd8b890;animation:lose-editor 8s ease-in-out infinite alternate}
+.experience[data-idle=true] .idle-sentence{filter:none;transition:opacity .42s,transform .65s var(--ease);text-shadow:0 0 14px #ffe5cd88,0 0 36px #ff4d1c70}
+.idle-sentence[data-visible=true] .fragment-copy:after{content:"▏";color:#ff7648;animation:caret-blink .72s steps(1) infinite}
+@keyframes loose-file{0%,16%{transform:none;opacity:.82}75%{opacity:.4}100%{transform:translate3d(-9vw,71vh,0) rotate(-22deg) scale(1.3);opacity:0}}
+@keyframes lose-editor{0%,15%{opacity:.8}100%{opacity:0;transform:translate(-35px,6vh)}}
+@media(max-width:767px){.idle-editor{font-size:11px}.idle-files{inset:22% 0 auto;gap:4px}.idle-files span{padding:4px 6px}.idle-gutter{opacity:.35;font-size:9px}.idle-editor .orbit-code{top:58%;left:32%}.idle-editor .orbit-code code{display:block}}

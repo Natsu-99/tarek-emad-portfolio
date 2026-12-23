@@ -7,6 +7,7 @@ import { gsap } from "gsap";
 import { navigation, personalFragments, ROLE_LINE, site } from "@/lib/config";
 import { decode, reducedMotion } from "@/lib/motion";
 import { Particles } from "./particles";
+import { CodeWorld } from "./code-world";
 import { TypeLens } from "./type-lens";
 import { BeatClock } from "./beat-clock";
 import { Boot, Sound, IdleInstruments } from "./entry-ritual";
@@ -130,7 +131,16 @@ function Fragments({ idle, booting }: { idle: boolean; booting: boolean }) {
       const copy = node.querySelector<HTMLElement>(".fragment-copy")!;
       node.dataset.slot = String(slot);
       node.dataset.visible = "true";
-      const cancel = decode(copy, personalFragments[nodes.indexOf(node) % personalFragments.length], 230);
+      const source = personalFragments[nodes.indexOf(node) % personalFragments.length];
+      const begin = performance.now();
+      let frame = 0;
+      const type = (now: number) => {
+        const count = Math.min(source.length, Math.floor((now - begin) / 19) + 1);
+        copy.textContent = source.slice(0, count);
+        if (count < source.length) frame = requestAnimationFrame(type);
+      };
+      frame = requestAnimationFrame(type);
+      const cancel = () => { cancelAnimationFrame(frame); copy.textContent = source; };
       const timer = setTimeout(() => { node.dataset.visible = "false"; cancel(); active.delete(node); }, 4100 + slotCursor % 3 * 320);
       active.set(node, { timer, cancel, slot });
       lastReveal = performance.now();
@@ -149,6 +159,11 @@ function Fragments({ idle, booting }: { idle: boolean; booting: boolean }) {
   }, [idle, booting]);
   return <div ref={field} className="manifesto-field" aria-hidden="true">
 
+    {idle && <div className="idle-editor">
+      <CodeWorld scene={2} />
+      <div className="idle-files"><span>TS　craft.ts ×</span><span>JS　sales.js ×</span><span>✳　camera.fx ×</span></div>
+      <div className="idle-gutter">{Array.from({length:20}, (_,i) => <span key={i}>{String(i+1).padStart(2,"0")}</span>)}</div>
+    </div>}
     <div className="idle-sentences">{personalFragments.map((text, i) => <div key={i} className="idle-sentence" data-visible="false" style={{ "--sentence-tilt": `${[-4, 3, -2, 5, -3, 2, -5, 4, -1][i % 9]}deg`, "--sentence-depth": .65 + (i % 4) * .25 } as React.CSSProperties}><span className="fragment-copy">{text}</span></div>)}</div>
   </div>;
 }
@@ -176,7 +191,7 @@ export function Experience({ children }: { children: React.ReactNode }) {
       const reading = pathname === "/about" || pathname.startsWith("/work/");
       if (!booting && !document.hidden && !reducedMotion() && !document.querySelector("dialog[open]") && !mediaPlaying) timer = setTimeout(() => setIdle(true), reading ? 60000 : 45000);
     };
-    const events = ["pointermove", "pointerdown", "keydown", "wheel", "touchstart", "focusin", "portfolio:route"];
+    const events = ["pointermove", "pointerdown", "keydown", "wheel", "touchstart", "touchmove", "pointerup", "input", "focusin", "portfolio:route"];
     events.forEach(event => window.addEventListener(event, wake, { passive: true }));
     document.addEventListener("visibilitychange", wake); document.addEventListener("play", wake, true); document.addEventListener("pause", wake, true); document.addEventListener("ended", wake, true); wake();
     return () => { clearTimeout(timer); events.forEach(event => window.removeEventListener(event, wake)); document.removeEventListener("visibilitychange", wake); document.removeEventListener("play", wake, true); document.removeEventListener("pause", wake, true); document.removeEventListener("ended", wake, true); };
