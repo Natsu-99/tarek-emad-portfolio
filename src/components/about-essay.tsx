@@ -4,6 +4,7 @@ import { useLayoutEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { gsap } from "gsap";
+import { rememberReading } from "@/lib/reading-position";
 import { reducedMotion } from "@/lib/motion";
 import { ROLE_LINE } from "@/lib/config";
 import { CodeLine } from "./code-line";
@@ -76,6 +77,7 @@ export function AboutEssay() {
   useLayoutEffect(() => {
     const scroller = root.current;
     if (!scroller) return;
+    const save = rememberReading(scroller);
     const links = [...scroller.querySelectorAll<HTMLAnchorElement>("[data-section-link]")];
     const sections = sectionRail.map(([id]) => scroller.querySelector<HTMLElement>(`#${id}`));
     const progressLabel = scroller.querySelector<HTMLElement>("[data-reading-progress]");
@@ -112,6 +114,7 @@ export function AboutEssay() {
     scroller.addEventListener("scroll", requestUpdate, { passive: true });
     update();
     return () => {
+      save();
       cancelAnimationFrame(frame);
       resize.disconnect();
       scroller.removeEventListener("scroll", requestUpdate);

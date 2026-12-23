@@ -6,6 +6,7 @@ import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { gsap } from "gsap";
 import { projects as projectArchive } from "@/lib/projects";
+import { visitSlot, readPosition, remember } from "@/lib/reading-position";
 import { reducedMotion } from "@/lib/motion";
 import styles from "./work-cylinder.module.css";
 
@@ -58,6 +59,34 @@ export function WorkCylinder({ thumbnails }: { thumbnails: Record<string, string
   const selectedProject = selected === null ? null : projects[selected];
   const previewProject = selectedProject ?? projects[centerIndex];
   const previewReady = previewProject !== null && (!previewProject.cover || decodedCovers.has(previewProject.slug));
+
+  useLayoutEffect(() => {
+    if (caseOpen || !root.current) return;
+    const slot = visitSlot();
+    const stage = root.current;
+    const saved = readPosition(slot);
+    if (saved) {
+      gsap.killTweensOf(phase.current);
+      phase.current.value = latestTarget.current = saved.phase ?? 0;
+      const restore = () => {
+        setGrid(!!saved.grid);
+        const list = stage.querySelector<HTMLElement>("[data-work-grid]");
+        if (list) list.scrollTop = saved.top;
+      };
+      restore();
+    }
+    const save = () => {
+      const list = stage.querySelector<HTMLElement>("[data-work-grid]");
+      remember(slot, { top: list?.scrollTop ?? 0, grid: !!list, phase: latestTarget.current });
+    };
+    window.addEventListener("pagehide", save);
+    return () => { save(); window.removeEventListener("pagehide", save); };
+  }, [caseOpen]);
+  useLayoutEffect(() => {
+    if (!grid || caseOpen) return;
+    const list = root.current?.querySelector<HTMLElement>("[data-work-grid]");
+    if (list) list.scrollTop = readPosition(visitSlot())?.top ?? 0;
+  }, [grid, caseOpen]);
 
   const positionPreview = useCallback((pointerOverride?: { clientX: number; clientY: number }) => {
     if (!preview.current) return false;

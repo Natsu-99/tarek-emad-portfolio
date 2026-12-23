@@ -43,3 +43,5 @@ Strengthening · 15 December 2026
 6. Cases — Replaced static frames with a modal viewer, swipe/arrow browsing, zoom and focus return. A single custom playback bar supports seeking, sound and fullscreen. Added active chapter indicators and next-case shortcuts, limited reveal distance and reserved header/footer space on wide and narrow screens.
 
 Hosted accessibility follow-up — The first phone audit caught a mismatch between the visible rail and its accessible names. Made the number/label separator visible. First focused Vercel run: 5/7; VIREX was also waiting for hydration, before any film interaction.
+
+7. Navigation — Per-visit positions track About disclosures, Work grid/phase, case scroll and playback time. Paused film elements stay available for reuse across client-side navigation; cover originals can be cached between visits. Added a Back/Forward regression covering both pages, player identity and timestamp.

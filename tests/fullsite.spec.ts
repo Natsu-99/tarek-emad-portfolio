@@ -295,3 +295,31 @@ test("the gallery traps arrow keys, zooms and returns focus without leaving the 
   await expect(first).toBeFocused();
   await expect(page).toHaveURL(/\/work\/virex$/);
 });
+
+test("history restores the actual service, player and reading position", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await open(page, "/about");
+  await page.locator('[href="#services"]').click();
+  await expect(page.locator('[data-current-section]')).toHaveText("SERVICES");
+  const film = page.locator("details").filter({ hasText: "FILM & REELS" });
+  await film.locator("summary").click();
+  const top = (selector: string) => page.locator(selector).evaluate(el => el.scrollTop);
+  const aboutTop = await top("#about-scroll");
+  await film.getByRole("link").click();
+  await page.locator("[data-jump=film]").click();
+  const player = page.locator("video");
+  await expect.poll(() => player.evaluate(v => (v as HTMLVideoElement).readyState)).toBeGreaterThan(0);
+  await player.evaluate(v => { (v as HTMLVideoElement).currentTime = 2.25; });
+  await expect.poll(() => player.evaluate(v => (v as HTMLVideoElement).readyState)).toBeGreaterThan(1);
+  const filmTop = await top("#case-scroll");
+  expect(filmTop).toBeGreaterThan(100);
+  const original = await player.elementHandle();
+  await page.goBack();
+  await expect(film).toHaveAttribute("open");
+  await expect.poll(() => top("#about-scroll")).toBeCloseTo(aboutTop, 0);
+  await page.goForward();
+  await expect.poll(() => top("#case-scroll")).toBeCloseTo(filmTop, 0);
+  await expect(player).toBeVisible();
+  expect(await original!.evaluate(v => document.querySelector("video") === v)).toBe(true);
+  expect(await player.evaluate(v => (v as HTMLVideoElement).currentTime)).toBeCloseTo(2.25, 1);
+});

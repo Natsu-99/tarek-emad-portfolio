@@ -8,11 +8,13 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { Project } from "@/lib/projects";
 import { projects } from "@/lib/projects";
+import { rememberReading } from "@/lib/reading-position";
 import { reducedMotion } from "@/lib/motion";
 import { GalleryViewer } from "./gallery-viewer";
 import { CodeLine } from "./code-line";
 import styles from "./case-study.module.css";
 
+const players = new Map<string, HTMLVideoElement>();
 const highlighted = new Set(["AI-directed", "VIREX", "2026", "Egyptian", "street", "calligraphy", "shirt,", "Cairo.", "character:", "mascot,", "voice,", "3D", "film", "robot", "Luxury", "Egyptian", "soul:", "editorial", "fashion", "house", "ink", "hand:", "raw,", "UI/UX"]);
 const clock = (seconds: number) => Number.isFinite(seconds) ? String(Math.floor(seconds / 60)).padStart(2, "0") + ":" + String(Math.floor(seconds % 60)).padStart(2, "0") : "—";
 
@@ -26,11 +28,37 @@ export function CaseStudy({ project, still }: { project: Project; still?: string
   const pending = useRef(false);
   const [playing, setPlaying] = useState(false), [playError, setPlayError] = useState("");
   const [duration, setDuration] = useState(project.filmSeconds ?? 0), [currentTime, setCurrentTime] = useState(0), [muted, setMuted] = useState(false);
-  const attachFilm = useCallback((video: HTMLVideoElement | null) => {
+  const screen = useRef<HTMLDivElement>(null);
+  // Retain just the three known film elements, never an unbounded set of URLs.
+  // Reattaching a paused player keeps its buffer and avoids assigning src again.
+  useLayoutEffect(() => {
+    if (!project.video || !screen.current) return;
+    const video = players.get(project.video) ?? document.createElement("video");
+    if (!players.has(project.video)) {
+      video.playsInline = true;
+      video.preload = "metadata";
+      video.poster = project.poster ?? "";
+      video.setAttribute("aria-label", project.title + (project.slug === "lucir" ? " build process" : " film"));
+      video.src = project.video;
+      players.set(project.video, video);
+    }
     film.current = video;
-    // A cached movie can finish reading its metadata before hydration.
-    if (video && Number.isFinite(video.duration)) setDuration(video.duration);
-  }, []);
+    screen.current.append(video);
+    const update = () => {
+      if (Number.isFinite(video.duration)) setDuration(video.duration);
+      setMuted(video.muted);
+      setPlaying(!video.paused && !video.ended);
+      setCurrentTime(video.currentTime);
+    };
+    const events = ["loadedmetadata", "durationchange", "volumechange", "timeupdate", "play", "pause", "ended", "seeked"];
+    events.forEach(event => video.addEventListener(event, update));
+    const firstFrame = requestAnimationFrame(update);
+    return () => {
+      cancelAnimationFrame(firstFrame);
+      events.forEach(event => video.removeEventListener(event, update));
+      video.pause(); video.remove(); film.current = null;
+    };
+  }, [project]);
   const workProjects = projects.filter(item => item.slug !== "ai-creation");
   const index = workProjects.findIndex(item => item.slug === project.slug);
   const next = index < 0 ? workProjects[0] : workProjects[(index + 1) % workProjects.length];
@@ -74,7 +102,7 @@ export function CaseStudy({ project, still }: { project: Project; still?: string
     pending.current = false;
     const scroll = scroller.current!;
     const article = root.current!;
-    scroll.scrollTop = 0;
+    const save = rememberReading(scroll, film.current);
     const reduced = reducedMotion();
     const ctx = gsap.context(() => {
       if (!reduced) {
@@ -101,7 +129,7 @@ export function CaseStudy({ project, still }: { project: Project; still?: string
     const resize = new ResizeObserver(updateProgress);
     resize.observe(scroll);
     const focus = requestAnimationFrame(() => { title.current?.focus({ preventScroll: true }); updateProgress(); });
-    return () => { cancelAnimationFrame(focus); resize.disconnect(); ctx.revert(); scroll.removeEventListener("scroll", updateProgress); };
+    return () => { save(); cancelAnimationFrame(focus); resize.disconnect(); ctx.revert(); scroll.removeEventListener("scroll", updateProgress); };
   }, [project.slug, project.title]);
 
   const jump = (section: string) => {
@@ -143,7 +171,7 @@ export function CaseStudy({ project, still }: { project: Project; still?: string
         {launchUrl && <a href={launchUrl} target="_blank" rel="noopener noreferrer" className={styles.launchPanel} data-cursor="LAUNCH"><span>LAUNCH WEBSITE<small>{new URL(launchUrl).hostname}</small></span><span aria-hidden="true">↗</span></a>}
         {project.slug === "subsc" && <p className={styles.editorialNote}>A look at the design direction. The complete visual story follows the site launch.</p>}
       </section>
-      {project.video && <section className={styles.filmSection} data-section="film" aria-labelledby="film-title"><div className={styles.filmLabel}><h2 id="film-title">{project.slug === "lucir" ? "THE PROCESS" : "IN MOTION"}</h2><span>{project.videoLabel} / {clock(duration)}</span></div><div className={`${styles.videoFrame} ${project.portraitVideo ? styles.portraitVideo : ""}`}><video ref={attachFilm} src={project.video} poster={project.poster} playsInline onClick={() => playing ? film.current?.pause() : void play()} preload="metadata" onLoadedMetadata={event => setDuration(event.currentTarget.duration)} onDurationChange={event => { if (Number.isFinite(event.currentTarget.duration)) setDuration(event.currentTarget.duration); }} onTimeUpdate={event => setCurrentTime(event.currentTarget.currentTime)} onVolumeChange={event => setMuted(event.currentTarget.muted)} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)} aria-label={`${project.title} ${project.slug === "lucir" ? "build process" : "film"}`} />{!playing && <span className={styles.playIcon} aria-hidden="true">▷</span>}</div><div className={styles.filmControls} aria-label="Film playback controls"><button onClick={() => playing ? film.current?.pause() : void play()} aria-label={playing ? "Pause film" : "Play film"}>{playing ? "PAUSE" : "PLAY"}</button><span className={styles.filmTime} aria-live="off">{clock(currentTime)} / {duration > 0 ? clock(duration) : "—"}</span><input className={styles.filmSeek} aria-label="Film progress" type="range" min={0} max={duration || 1} step={0.1} value={currentTime} disabled={!duration} onChange={event => { if (film.current) { film.current.currentTime = Number(event.currentTarget.value); setCurrentTime(Number(event.currentTarget.value)); } }} /><button onClick={() => { if (film.current) film.current.muted = !film.current.muted; }} aria-label={muted ? "Unmute film" : "Mute film"}>{muted ? "UNMUTE" : "MUTE"}</button><button onClick={() => {
+      {project.video && <section className={styles.filmSection} data-section="film" aria-labelledby="film-title"><div className={styles.filmLabel}><h2 id="film-title">{project.slug === "lucir" ? "THE PROCESS" : "IN MOTION"}</h2><span>{project.videoLabel} / {clock(duration)}</span></div><div className={`${styles.videoFrame} ${project.portraitVideo ? styles.portraitVideo : ""}`}><div className={styles.screen} ref={screen} onClick={() => playing ? film.current?.pause() : void play()} />{!playing && <span className={styles.playIcon} aria-hidden="true">▷</span>}</div><div className={styles.filmControls} aria-label="Film playback controls"><button onClick={() => playing ? film.current?.pause() : void play()} aria-label={playing ? "Pause film" : "Play film"}>{playing ? "PAUSE" : "PLAY"}</button><span className={styles.filmTime} aria-live="off">{clock(currentTime)} / {duration > 0 ? clock(duration) : "—"}</span><input className={styles.filmSeek} aria-label="Film progress" type="range" min={0} max={duration || 1} step={0.1} value={currentTime} disabled={!duration} onChange={event => { if (film.current) { film.current.currentTime = Number(event.currentTarget.value); setCurrentTime(Number(event.currentTarget.value)); } }} /><button onClick={() => { if (film.current) film.current.muted = !film.current.muted; }} aria-label={muted ? "Unmute film" : "Mute film"}>{muted ? "UNMUTE" : "MUTE"}</button><button onClick={() => {
           const player = film.current as (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null;
           const section = player?.closest("section");
           if (document.fullscreenElement) void document.exitFullscreen();
