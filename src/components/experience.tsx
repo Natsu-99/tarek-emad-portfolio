@@ -173,7 +173,7 @@ export function Experience({ children }: { children: React.ReactNode }) {
       clearTimeout(timer); setIdle(false);
       const mediaPlaying = [...document.querySelectorAll("video")].some(video => !video.paused && !video.ended);
       const reading = pathname === "/about" || pathname.startsWith("/work/");
-      if (!booting && !document.hidden && !reducedMotion() && !dialog.current?.open && !mediaPlaying) timer = setTimeout(() => setIdle(true), reading ? 60000 : 45000);
+      if (!booting && !document.hidden && !reducedMotion() && !document.querySelector("dialog[open]") && !mediaPlaying) timer = setTimeout(() => setIdle(true), reading ? 60000 : 45000);
     };
     const events = ["pointermove", "pointerdown", "keydown", "wheel", "touchstart", "focusin", "portfolio:route"];
     events.forEach(event => window.addEventListener(event, wake, { passive: true }));

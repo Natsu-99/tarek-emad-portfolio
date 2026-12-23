@@ -162,16 +162,16 @@ test("VIREX film waits for a click, loads real metadata, and plays", async ({ pa
   await open(page, "/work/virex");
   const video = page.locator("video");
   await expect(video).toHaveAttribute("preload", "metadata");
-  await expect(video).toHaveAttribute("controls", "");
+  await expect(video).not.toHaveAttribute("controls");
   expect(await video.evaluate(element => (element as HTMLVideoElement).paused)).toBe(true);
   await page.getByRole("button", { name: /03 \/ FILM/ }).click();
-  await page.getByRole("button", { name: "PLAY FILM", exact: true }).click();
+  await page.getByRole("button", { name: "Play film", exact: true }).click();
   await expect.poll(async () => video.evaluate(element => {
     const media = element as HTMLVideoElement;
     return Number.isFinite(media.duration) && media.duration > 5 && media.readyState >= 2;
   })).toBe(true);
   await expect.poll(async () => video.evaluate(element => (element as HTMLVideoElement).currentTime)).toBeGreaterThan(0);
-  await expect(video).toHaveAttribute("controls", "");
+  await expect(video).not.toHaveAttribute("controls");
   await video.evaluate(element => { (element as HTMLVideoElement).muted = true; (element as HTMLVideoElement).pause(); });
   expect(await video.evaluate(element => (element as HTMLVideoElement).muted && (element as HTMLVideoElement).paused)).toBe(true);
   await expect(page.locator(".experience")).toHaveAttribute("data-idle", "false");
@@ -240,7 +240,7 @@ for (const project of projectCases) {
     }
     if (project.slug === "house-of-hor") {
       await expect(page.locator("#film-title + span")).toHaveText("WEBSITE WALKTHROUGH / 01:12");
-      expect(await page.locator("video").evaluate(video => (video as HTMLVideoElement).duration)).toBeCloseTo(1739 / 24, 3);
+      await expect.poll(() => page.locator("video").evaluate(video => (video as HTMLVideoElement).duration)).toBeCloseTo(1739 / 24, 3);
     }
     if (project.slug === "subsc") await expect(page.getByText("DESIGN DIRECTION / PREVIEW", { exact: true })).toBeVisible();
     if (project.slug === "ui-ux-lab") {
@@ -277,4 +277,21 @@ test("every route is accessible and fits the mobile frame", async ({ page }) => 
     const result = await new AxeBuilder({ page }).analyze();
     expect(result.violations, `Accessibility violations on ${route}`).toEqual([]);
   }
+});
+
+test("the gallery traps arrow keys, zooms and returns focus without leaving the case", async ({ page }) => {
+  await open(page, "/work/virex");
+  await page.locator("[data-jump=gallery]").click();
+  const first = page.locator("[data-gallery-reveal] button").first();
+  await first.click();
+  const viewer = page.locator("#case-scroll dialog[open]");
+  await expect(viewer).toContainText("1 OF 5");
+  await page.keyboard.press("ArrowRight");
+  await expect(viewer).toContainText("2 OF 5");
+  await viewer.getByRole("button", { name: "ZOOM +" }).click();
+  await expect(viewer.locator("[data-zoom=true]")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(viewer).toHaveCount(0);
+  await expect(first).toBeFocused();
+  await expect(page).toHaveURL(/\/work\/virex$/);
 });

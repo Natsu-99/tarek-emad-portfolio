@@ -52,3 +52,6 @@
  #about-scroll>div:first-child {display:none}
  #about-scroll [data-practice-heading] [data-heading-line] {max-width:100%;white-space:normal}
 }
+.experience[data-route='case'] .scrim-bottom {display:none!important}
+.code-cursor-active #case-scroll dialog[open] :is(button,button *,img) {cursor:pointer!important}
+.code-cursor-active #case-scroll :fullscreen :is(button,video,input) {cursor:pointer!important}

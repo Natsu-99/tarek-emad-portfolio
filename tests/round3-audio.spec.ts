@@ -68,7 +68,7 @@ test("real film playback pauses the beat and resumes the visitor's preference", 
   await expect.poll(() => music(page).evaluate(audio => !(audio as HTMLAudioElement).paused)).toBe(true);
   const video = page.locator("video");
   await page.getByRole("button", { name: /03 \/ FILM/ }).click();
-  await page.getByRole("button", { name: "PLAY FILM", exact: true }).click();
+  await page.getByRole("button", { name: "Play film", exact: true }).click();
   await expect.poll(() => video.evaluate(element => (element as HTMLVideoElement).paused)).toBe(false);
   await expect.poll(() => video.evaluate(element => (element as HTMLVideoElement).currentTime)).toBeGreaterThan(0);
   await expect.poll(() => music(page).evaluate(element => (element as HTMLAudioElement).paused)).toBe(true);
