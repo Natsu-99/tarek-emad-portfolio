@@ -51,3 +51,5 @@ Hosted media checks — Vercel accessibility, gallery, entry and film passed. Tw
 Hosted frame review — 34/34 Vercel tests passed at 670e402. Both recorded visits preserved VIREX playback without a second request on Forward. A slow first poster and a blank frame on the next mobile slide were visible despite those passes. Added small inline copies of each real image and poster and centred zoom.
 
 Media follow-up — A recorded 390 px Vercel visit stalled after Play despite an HTTP 206; the 320 px and desktop runs succeeded. Trigger browser buffering when approaching the film or choosing its rail action. Lightbox now reuses the decoded gallery frame during original-size loading. At f98a04a, 18/20 repeat entries were under 1 s across both hosts, with two TTFB outliers.
+
+Render first suite: 31/34. Home navigation and the social image each exceeded 40 s; ArrowLeft immediately after a chapter change exceeded 5 s. Bind keys during layout so there is no paint with the new heading before its shortcuts are active.
