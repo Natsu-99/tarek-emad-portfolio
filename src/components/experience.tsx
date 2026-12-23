@@ -83,7 +83,7 @@ function Cursor({ host }: { host: HTMLElement | null }) {
       const reading = target?.closest("#about-scroll,#case-scroll") && !target.closest("a,button,input,video,summary");
       el.dataset.reading = String(!!reading);
       if (reading) { el.style.opacity = "0"; return; }
-      const action = target?.closest<HTMLElement>("[data-cursor],a,button,label,input,video,[role=region]");
+      const action = target?.closest<HTMLElement>("[data-cursor],a,button,label,input,video,summary,[role=region]");
       const text = action?.dataset.cursor || (action?.matches("a,button,label,input,video") ? action.matches("a") ? "OPEN" : "{ }" : action ? "SCROLL" : "</>");
       el.dataset.label = text;
       if (reset === undefined || action?.matches("a,button,label,input,video")) endScroll();

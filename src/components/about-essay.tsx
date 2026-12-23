@@ -58,13 +58,17 @@ const sectionRail = [
   ["sales-conversation", "THE EDGE"],
   ["street-brief", "THE STREET"],
   ["the-principle", "THE PRINCIPLE"],
+  ["selected-brands", "PROJECTS"],
   ["services", "SERVICES"],
   ["your-idea", "YOUR IDEA"],
 ] as const;
 
-function IlluminatedParagraph({ text }: { text: string }) {
-  return <p className={styles.paragraph} data-practice-copy data-illuminate>{text.split(" ").map((word, i) => <span key={i} data-word>{word}{" "}</span>)}</p>;
-}
+const services = [
+  ["AI CREATION", "Image direction and campaign worlds.", "VIREX / Pyramids campaign", "ai-creation"],
+  ["UI/UX & WEBSITES", "Interfaces, web design and build.", "LUCÍR / Fashion website", "lucir"],
+  ["FILM & REELS", "Video editing and campaign content.", "VIREX / Street film", "virex"],
+  ["BRAND & COLLECTION", "Identity systems, strategy and collection design.", "PURRFY / Brand identity", "purrfy"],
+] as const;
 
 export function AboutEssay() {
   const root = useRef<HTMLDivElement>(null);
@@ -75,14 +79,22 @@ export function AboutEssay() {
     const links = [...scroller.querySelectorAll<HTMLAnchorElement>("[data-section-link]")];
     const sections = sectionRail.map(([id]) => scroller.querySelector<HTMLElement>(`#${id}`));
     const progressLabel = scroller.querySelector<HTMLElement>("[data-reading-progress]");
-    let frame = 0;
+    const currentLabel = scroller.querySelector<HTMLElement>("[data-current-section]");
+    let frame = 0, previous = -1;
     const update = () => {
       frame = 0;
       const range = scroller.scrollHeight - scroller.clientHeight;
       const progress = range > 0 ? Math.min(1, Math.max(0, scroller.scrollTop / range)) : 0;
-      const readingEdge = scroller.scrollTop + scroller.clientHeight * 0.42;
+      const readingEdge = scroller.getBoundingClientRect().top + scroller.clientHeight * 0.42;
       let active = 0;
-      sections.forEach((section, index) => { if (section && section.offsetTop <= readingEdge) active = index; });
+      sections.forEach((section, index) => { if (section && section.getBoundingClientRect().top <= readingEdge) active = index; });
+      if (range > 0 && range - scroller.scrollTop < 2) active = sections.length - 1;
+      if (previous !== active) {
+        previous = active;
+        if (currentLabel) currentLabel.textContent = sectionRail[active][1];
+        const link = links[active], bar = link.parentElement!;
+        if (bar.scrollWidth > bar.clientWidth) bar.scrollLeft = link.offsetLeft - (bar.clientWidth - link.offsetWidth) / 2;
+      }
       links.forEach((link, index) => {
         link.dataset.active = String(index === active);
         if (index === active) link.setAttribute("aria-current", "location");
@@ -135,22 +147,22 @@ export function AboutEssay() {
   return <div ref={root} id="about-scroll" role="region" className={styles.scroller} tabIndex={0} aria-label="About TAREK EMAD" data-reading="about">
     <div className={styles.runningLabel} aria-hidden="true"><span>ABOUT / TAREK EMAD</span><span>SCROLL TO READ ↓</span></div>
     <nav className="reading-section-rail" aria-label="About sections" data-reading-rail>
-      <span className="reading-rail-label" aria-hidden="true">THE PRACTICE / <span data-reading-progress>00%</span></span>
+      <span className="reading-rail-label" aria-hidden="true"><span data-current-section>THE PRACTICE</span> / <span data-reading-progress>00%</span></span>
       <div className="reading-rail-links">{sectionRail.map(([id, label], index) => <a key={id} href={`#${id}`} data-section-link data-active={index === 0} aria-label={`${String(index + 1).padStart(2, "0")} / ${label}`} onClick={event => {
         event.preventDefault();
         const section = root.current?.querySelector<HTMLElement>(`#${id}`);
-        if (section) root.current?.scrollTo({ top: Math.max(0, section.offsetTop - 100), behavior: reducedMotion() ? "instant" : "smooth" });
+        if (section) root.current?.scrollTo({ top: Math.max(0, section.offsetTop - (innerWidth <= 1250 ? 132 : 92)), behavior: reducedMotion() ? "instant" : "smooth" });
       }}><span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span><span className="reading-rail-name" aria-hidden="true">{label}</span></a>)}</div>
     </nav>
     <article className={styles.essay} data-practice-essay>
       <p className={styles.roleLine} data-practice-role>{ROLE_LINE}</p>
       {chapterOrder.map((chapter, index) => <section key={chapter.id} id={chapter.id} className={`${styles.chapter} ${index === 0 ? styles.firstChapter : ""}`} data-chapter>
-        <div className={styles.chapterNumber} data-practice-index><span>0{index + 1} / {chapter.id === "ai-material" ? "AI CREATOR" : "THE PRACTICE"}</span><span className={styles.chapterIdentity}>TAREK EMAD / CAIRO</span></div>
+        <div className={styles.chapterNumber} data-practice-index><span>0{index + 1} / {sectionRail[index][1]}</span><span className={styles.chapterIdentity}>TAREK EMAD / CAIRO</span></div>
         {index === 0 ? <h1 className={styles.heading} data-practice-heading aria-label="IDEAS FIRST.">{chapter.lines.map(line => <span key={line} className={styles.headingLine} data-practice-line data-heading-line={line}>{line}</span>)}</h1> : <h2 className={styles.heading} data-practice-heading>{chapter.lines.map(line => <span key={line} className={styles.headingLine} data-practice-line data-heading-line={line}>{line}</span>)}</h2>}
         {index === 0 && <figure className={styles.portrait} data-portrait><Image src="/portfolio/21-headshot-orange.jpg" alt="Portrait of TAREK EMAD" fill sizes="(max-width: 767px) 125px, 28vw" priority className={styles.portraitImage} /><figcaption>TAREK EMAD / CAIRO</figcaption></figure>}
         <div className={styles.chapterBody} data-practice-body>
           <dl className={styles.table} data-practice-table>{chapter.table.map(([label, value]) => <div key={label} data-table-row><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
-          <div data-practice-story><CodeLine code={chapterCodes[chapter.id]} className="practice-code" /><IlluminatedParagraph text={chapter.text} /></div>
+          <div data-practice-story><CodeLine code={chapterCodes[chapter.id]} className="practice-code" /><p className={styles.paragraph} data-practice-copy>{chapter.text}</p></div>
         </div>
         {chapter.id === "ai-material" && <figure className={styles.aiEvidence} data-ai-evidence>
           <Image data-ai-image src="/portfolio/03-ai-fashion-pyramids.jpg" alt="AI fashion campaign for VIREX: two models wearing the collection at the pyramids" width={900} height={1600} sizes="(max-width: 767px) 85vw, 30vw" className={styles.aiImage} />
@@ -162,24 +174,24 @@ export function AboutEssay() {
         <h2 className={styles.heading} data-practice-heading><span className={styles.headingLine} data-practice-line data-heading-line="EVERY PIXEL">EVERY PIXEL</span><span className={styles.headingLine} data-practice-line data-heading-line="EARNS ITS PLACE.">EARNS ITS PLACE.</span></h2>
         <div className={styles.principles}><span>IDEA &gt; TOOL</span><span>CRAFT &gt; TEMPLATE</span><span>SALES &gt; VANITY</span></div>
       </section>
-      <section className={styles.brands} aria-labelledby="brands-title">
-        <h2 id="brands-title" className={styles.chapterNumber}>SELECTED BRANDS / PROJECTS</h2>
+      <section id="selected-brands" className={styles.brands} aria-labelledby="brands-title">
+        <h2 id="brands-title" className={styles.chapterNumber}>06 / PROJECTS</h2>
         <div className={styles.brandList}>{brands.map(([name, slug], i) => <Link key={slug} href={`/work/${slug}`} className={styles.brandLink}><span className={styles.brandIndex}>0{i + 1}</span><span>{name}</span><span className={styles.brandArrow} aria-hidden="true">↗</span></Link>)}</div>
       </section>
       <section id="services" className={styles.services} data-practice-services aria-labelledby="services-title">
-        <div className={styles.chapterNumber}><span>SERVICES / THE WORK WE CAN MAKE</span><span className={styles.chapterIdentity}>TAREK EMAD / CAIRO</span></div>
+        <div className={styles.chapterNumber}><span>07 / SERVICES</span><span className={styles.chapterIdentity}>TAREK EMAD / CAIRO</span></div>
         <h2 id="services-title" className={styles.servicesHeading}>ONE PRACTICE.<br />MANY MATERIALS.</h2>
-        <dl className={styles.serviceList}><div><dt>AI CREATION</dt><dd>Image direction and campaign worlds.</dd></div>
-          <div><dt>UI/UX &amp; WEBSITES</dt><dd>Interfaces, web design and build.</dd></div>
-          <div><dt>FILM &amp; REELS</dt><dd>Video editing and campaign content.</dd></div>
-
-          <div><dt>BRAND &amp; COLLECTION</dt><dd>Identity systems, strategy and collection design.</dd></div>
-        </dl>
+        <div className={styles.serviceList} data-services>
+          {services.map(([label, text, example, slug]) => <details key={slug}>
+            <summary data-cursor="VIEW"><span>{label}</span><span>{text}</span></summary>
+            <Link href={"/work/" + slug}>{example} <span aria-hidden="true">↗</span></Link>
+          </details>)}
+        </div>
         <div className={styles.engagements}><span>ENGAGEMENTS</span><p>PROJECTS / CAMPAIGNS / COLLABORATIONS</p></div>
         <p className={styles.availability}><span className="availability-chip"><i aria-hidden="true" />ASK FOR CURRENT DATES</span><time dateTime="2026-12-13">UPDATED 13 DEC 2026</time></p>
       </section>
       <section id="your-idea" className={styles.closing} data-chapter>
-        <div className={styles.chapterNumber}><span>NEXT / YOUR IDEA</span><span className={styles.chapterIdentity}>TAREK EMAD / CAIRO</span></div>
+        <div className={styles.chapterNumber}><span>08 / YOUR IDEA</span><span className={styles.chapterIdentity}>TAREK EMAD / CAIRO</span></div>
         <h2 className={styles.ctaHeading} data-practice-heading><span data-heading-line="GOT A BRAND THAT">GOT A BRAND THAT</span><span data-heading-line="NEEDS A PULSE?">NEEDS A PULSE?</span></h2>
         <div className={styles.actions}><Link href="/getintouch">GET IN TOUCH <span aria-hidden="true">↗</span></Link><Link href="/work">SEE THE WORK <span aria-hidden="true">↗</span></Link></div>
       </section>

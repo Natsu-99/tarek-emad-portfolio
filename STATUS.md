@@ -37,3 +37,5 @@ Strengthening · 15 December 2026
 3. Reading effects — About and case pages draw a static low-density field while reading and resume the moving field in idle. Work uses the smaller particle tier. Removed reading headline filters, scrambles and word-by-word fades. The native cursor handles reading text; controls retain their ring.
 
 4. Work — One impulse per push with reverse jitter rejection and pointer capture cleanup. Added an index/grid choice, permanent preview, year and category, readable neighbours, independent preview space and phone thumbnails. SUBSC and UI/UX LAB use the existing project type treatments. Baseline Render replay passed 7/10.
+
+5. About — Shared rail/kicker labels, separate Projects waypoint, progress from measured section bounds, compact continuous sections and space reserved above the footer. Four keyboard/touch disclosures link to real campaign, website, film and identity examples. Vercel 2468c52 replay passed 10/10, including four pushes 125 ms apart and inertia with reverse jitter.
