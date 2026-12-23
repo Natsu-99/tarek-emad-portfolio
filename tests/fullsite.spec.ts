@@ -11,7 +11,7 @@ const projectCases = [
   { slug: "house-of-hor", title: "HOUSE OF HOR", statement: "Luxury cars, Egyptian soul", video: true, gallery: false },
   { slug: "lucir", title: "LUCÍR", statement: "An editorial fashion house online", video: true, gallery: false },
   { slug: "ink-posters", title: "INK & POSTERS", statement: "Ten ink pieces, one hand", video: false, gallery: true },
-  { slug: "ui-ux-lab", title: "UI/UX LAB", statement: "UI/UX studies", video: false, gallery: false },
+  { slug: "ui-ux-lab", title: "UI/UX LAB", statement: "UI/UX studies from HOUSE OF HOR", video: true, gallery: true },
 ] as const;
 
 const cylinderProjects = [
@@ -87,7 +87,7 @@ test("the work cylinder exposes the seven owner-pack titles in order", async ({ 
   const covers = page.getByTestId('work-preview').locator('img');
   await expect.poll(() => covers.evaluateAll(images => images.filter(image =>
     image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0
-  ).length)).toBe(6);
+  ).length)).toBe(7);
   await page.locator('a[data-project=virex]').hover();
   const preview = page.getByTestId('work-preview');
   await expect(preview.locator('img[data-active=true]')).toBeVisible();
@@ -249,8 +249,8 @@ for (const project of projectCases) {
       await expect(page.locator('#case-scroll a[href="https://subsc.tech"]')).toBeVisible();
     }
     if (project.slug === "ui-ux-lab") {
-      await expect(page.getByText("STUDY IN PROGRESS", { exact: true })).toBeVisible();
-      await expect(page.locator('[data-section="cover"] img')).toHaveCount(0);
+      await expect(page.locator("[data-gallery-reveal]")).toHaveCount(4);
+      await expect(page.locator('[data-section="cover"] img')).toHaveAttribute("src", "/portfolio/lab-filters.jpg");
     }
     expect(errors).toEqual([]);
   });

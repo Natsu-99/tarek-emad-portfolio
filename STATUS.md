@@ -81,3 +81,5 @@ About · All seven project names and short briefs in Work order, no project link
 Camera · Wheel, keyboard and touch drive the same rightward camera. Content taller than the available frame has room to read, with rail anchors, native history and a vertical reduced-motion path. Keep unshipped review drafts out of the TypeScript build. Home recordings on Vercel desktop and Render 390×844 show Enter/tap activation, 279/287 ms tear, playing audio, no cards, hold/release, 45.16/45.09 s idle and no repeat gate.
 
 SUBSC · Replaced the proposed 3D concept with six direct browser captures of subsc.tech, an unbroken 13-second store walkthrough, a matching poster and a live site link. No invented product imagery. Film served separately from Git.
+
+UI/UX Lab · Labelled the source as HOUSE OF HOR, 2025, rather than presenting another client or inventing Figma screens. Four stills plus a 306-frame edit of the supplied showroom walkthrough show filters, comparison, payment and concierge. Require all seven decoded preview images in regression.

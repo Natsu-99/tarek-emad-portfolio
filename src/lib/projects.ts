@@ -94,10 +94,17 @@ export const projects: Project[] = [
     gallery: portfolioAssets.ink.map((src, index) => ({ src, alt: ["Hands reaching toward an expressive ink face", "Girl surrounded by ink doodles", "Catch feelings, get high ink illustration", "Red ink portrait", "Face and roses ink illustration", "Heart held in a hand", "Black and white expressive face", "Let me go poster", "Why is everyone staring poster", "Sacrifice poster"][index] })),
   },
   {
-    slug: "ui-ux-lab", title: "UI/UX LAB", category: "INTERFACE DESIGN", place: "", year: "In progress", role: "UI/UX design", status: "STUDY IN PROGRESS",
-    statement: "UI/UX studies. A space for the next complete interface story.",
-    story: "Figma interfaces and UI/UX studies are in progress. The complete case study will follow when real screens and the opening film are ready.",
-    table: [{ label: "TYPE", value: "Interface design" }, { label: "STATUS", value: "Study in progress" }], gallery: [],
+    slug: "ui-ux-lab", title: "UI/UX LAB", category: "INTERFACE DESIGN", place: "Egypt", year: "2025", role: "UI/UX design", status: "HOUSE OF HOR / INTERFACE STUDIES",
+    cover: "/portfolio/lab-filters.jpg", poster: "/portfolio/lab-catalogue.jpg", video: "/portfolio/lab-interactions.mp4", filmSeconds: 12.75, videoLabel: "SHOWROOM EXCERPTS", portraitVideo: true,
+    statement: "UI/UX studies from HOUSE OF HOR. How do you compare cars, explore a payment and ask a question on one small screen?",
+    story: "These are details from my mobile showroom, not a separate client brief. Filters sit above the comparison cards. The calculator puts the monthly estimate beside the selected term. When a visitor has a question, the concierge opens over the showroom.",
+    table: [{ label: "SOURCE", value: "HOUSE OF HOR walkthrough" }, { label: "YEAR", value: "2025" }, { label: "FOCUS", value: "Mobile interaction design" }],
+    gallery: [
+      { src: "/portfolio/lab-filters.jpg", alt: "Search filters above the first two car cards in the HOUSE OF HOR showroom" },
+      { src: "/portfolio/lab-catalogue.jpg", alt: "Four vehicles compared in a two-column mobile catalogue" },
+      { src: "/portfolio/lab-calculator.jpg", alt: "Financing controls, term selector and monthly estimate in Egyptian pounds" },
+      { src: "/portfolio/lab-concierge.jpg", alt: "House Concierge conversation with an opening enquiry and reply" },
+    ],
   },
   {
     slug: "ai-creation", title: "AI CREATION", category: "AI ART DIRECTION", place: "Cairo, Egypt", year: "2026", role: "AI creator & art direction",
